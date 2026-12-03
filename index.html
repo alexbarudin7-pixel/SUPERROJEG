@@ -1,0 +1,2678 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SUPERROJEG</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #e2e8f0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Custom Scrollbar for App Container */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Animations */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float {
+            animation: float 2.5s ease-in-out infinite;
+        }
+
+        @keyframes scan-line {
+            0% { top: 10%; }
+            50% { top: 85%; }
+            100% { top: 10%; }
+        }
+        .animate-scan {
+            animation: scan-line 2.2s linear infinite;
+        }
+
+        /* Smooth transitions */
+        .slide-up {
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Map Pattern */
+        .city-map-bg {
+            background-color: #eef5f0;
+            background-image: 
+                linear-gradient(to right, rgba(16, 185, 129, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="flex justify-center items-center min-h-screen bg-slate-200 text-slate-800">
+
+    <!-- Mobile App Shell Container -->
+    <div id="app-shell" class="relative w-full max-w-[430px] h-[100dvh] sm:h-[860px] bg-slate-50 sm:rounded-[36px] sm:shadow-2xl sm:border-[8px] sm:border-slate-900 overflow-hidden flex flex-col">
+        
+        <!-- Toast Notification Container -->
+        <div id="toast-container" class="fixed sm:absolute top-4 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[380px] pointer-events-none flex flex-col gap-2"></div>
+
+        <!-- ================= MAIN VIEWPORT (SCROLLABLE CONTENT) ================= -->
+        <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar pb-24 relative bg-slate-50">
+            
+            <!-- TAB 1: BERANDA (HOME) -->
+            <div id="tab-home" class="tab-view fade-in">
+                <!-- Top Green Header -->
+                <div class="bg-gradient-to-br from-[#00AA13] via-[#009911] to-[#007A0E] text-white pt-5 pb-14 px-4 rounded-b-[28px] shadow-md relative">
+                    <!-- Location & Profile Bar -->
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <button onclick="openLocationModal()" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm px-3 py-1.5 rounded-full transition text-left max-w-[72%]">
+                            <div class="w-6 h-6 rounded-full bg-white text-[#00AA13] flex items-center justify-center shrink-0">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                            </div>
+                            <div class="truncate">
+                                <p class="text-[10px] text-emerald-100 leading-none">Hai, <span id="header-user-greeting" class="font-bold">Andi</span>! Lokasi kamu</p>
+                                <p id="current-location-text" class="text-xs font-bold truncate">Jl. Pemuda No. 45, Situbondo</p>
+                            </div>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 opacity-80"></i>
+                        </button>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="switchTab('promo')" class="relative p-2 bg-white/15 hover:bg-white/25 rounded-full transition">
+                                <i data-lucide="ticket" class="w-4 h-4"></i>
+                                <span id="promo-badge-count" class="absolute -top-1 -right-1 bg-amber-400 text-slate-900 text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">4</span>
+                            </button>
+                            <button onclick="switchTab('account')" id="header-profile-avatar-btn" title="Profil Akun" class="w-9 h-9 rounded-full bg-emerald-100 text-[#00AA13] font-extrabold text-xs flex items-center justify-center border-2 border-white shadow-sm overflow-hidden hover:scale-105 transition">
+                                AP
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Global Search Bar -->
+                    <div onclick="openService('food')" class="bg-white text-slate-600 rounded-full px-4 py-2.5 flex items-center gap-2.5 shadow-sm cursor-pointer hover:shadow transition">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+                        <span class="text-xs text-slate-400 flex-1">Cari ayam geprek, kopi, atau tujuan...</span>
+                        <span class="text-[10px] font-bold text-[#00AA13] bg-emerald-50 px-2 py-0.5 rounded-full">GoFood</span>
+                    </div>
+                </div>
+
+                <!-- Floating Wallet Card (GoPay / DompetKita) -->
+                <div class="px-4 -mt-10 relative z-10">
+                    <div class="bg-white rounded-2xl p-3.5 shadow-lg shadow-slate-200/70 border border-slate-100 flex items-center justify-between gap-2">
+                        <!-- Balance Info -->
+                        <div onclick="openWalletHistoryModal()" class="flex items-center gap-2.5 cursor-pointer group flex-1 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#00880F] to-[#00C817] text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <i data-lucide="wallet" class="w-5 h-5"></i>
+                            </div>
+                            <div class="truncate">
+                                <div class="flex items-center gap-1">
+                                    <span class="text-[11px] font-bold text-slate-500">DompetKita</span>
+                                    <span class="text-[9px] bg-amber-100 text-amber-700 font-bold px-1.5 py-0.2 rounded-full flex items-center gap-0.5">
+                                        <i data-lucide="coins" class="w-2.5 h-2.5"></i> <span id="user-points">1.250</span>
+                                    </span>
+                                </div>
+                                <p id="wallet-balance-display" class="text-sm font-extrabold text-slate-900 tracking-tight">Rp 250.000</p>
+                                <p class="text-[10px] text-[#00AA13] font-semibold group-hover:underline">Klik riwayat transaksi</p>
+                            </div>
+                        </div>
+
+                        <!-- Wallet Actions -->
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="openTopUpModal()" class="flex flex-col items-center gap-1 group">
+                                <div class="w-8 h-8 rounded-xl bg-emerald-50 group-hover:bg-[#00AA13] text-[#00AA13] group-hover:text-white flex items-center justify-center transition">
+                                    <i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.5]"></i>
+                                </div>
+                                <span class="text-[9px] font-bold text-slate-700">Top Up</span>
+                            </button>
+                            <button onclick="openEditBalanceModal()" class="flex flex-col items-center gap-1 group">
+                                <div class="w-8 h-8 rounded-xl bg-purple-50 group-hover:bg-purple-600 text-purple-600 group-hover:text-white flex items-center justify-center transition">
+                                    <i data-lucide="sliders-horizontal" class="w-4 h-4 stroke-[2.5]"></i>
+                                </div>
+                                
+                            </button>
+                            <button onclick="openQrisModal()" class="flex flex-col items-center gap-1 group">
+                                <div class="w-8 h-8 rounded-xl bg-sky-50 group-hover:bg-sky-500 text-sky-600 group-hover:text-white flex items-center justify-center transition">
+                                    <i data-lucide="qr-code" class="w-4 h-4 stroke-[2.5]"></i>
+                                </div>
+                                <span class="text-[9px] font-bold text-slate-700">Bayar</span>
+                            </button>
+                            <button onclick="openWalletHistoryModal()" class="flex flex-col items-center gap-1 group">
+                                <div class="w-8 h-8 rounded-xl bg-amber-50 group-hover:bg-amber-500 text-amber-600 group-hover:text-white flex items-center justify-center transition">
+                                    <i data-lucide="history" class="w-4 h-4 stroke-[2.5]"></i>
+                                </div>
+                                <span class="text-[9px] font-bold text-slate-700">Riwayat</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Order Mini Banner (Dynamic if there's an active trip/order) -->
+                <div id="home-active-order-banner" class="hidden px-4 mt-4">
+                    <div onclick="resumeActiveOrder()" class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl p-3 shadow-md flex items-center justify-between cursor-pointer hover:opacity-95 transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center animate-pulse">
+                                <i data-lucide="navigation" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p id="home-active-title" class="text-xs font-extrabold">Pesanan Sedang Berlangsung</p>
+                                <p id="home-active-subtitle" class="text-[11px] text-emerald-100">Driver menuju lokasi Anda • Klik pantau</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <!-- Main Services Grid (8 Icons) -->
+                <div class="px-4 mt-5">
+                    <div class="grid grid-cols-4 gap-y-4 gap-x-2 text-center">
+                        <!-- OjekMotor -->
+                        <button onclick="openService('ride')" class="flex flex-col items-center gap-1.5 group">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-100/80 group-hover:bg-[#00AA13] text-[#00AA13] group-hover:text-white flex items-center justify-center transition-all shadow-sm group-active:scale-95">
+                                <i data-lucide="bike" class="w-7 h-7 stroke-[2.2]"></i>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700">OjekMotor</span>
+                        </button>
+
+                        <!-- OjekMobil -->
+                        <button onclick="openService('car')" class="flex flex-col items-center gap-1.5 group">
+                            <div class="w-14 h-14 rounded-2xl bg-teal-100/80 group-hover:bg-teal-600 text-teal-600 group-hover:text-white flex items-center justify-center transition-all shadow-sm group-active:scale-95">
+                                <i data-lucide="car" class="w-7 h-7 stroke-[2.2]"></i>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700">OjekMobil</span>
+                        </button>
+
+                        <!-- Kuliner -->
+                        <button onclick="openService('food')" class="flex flex-col items-center gap-1.5 group">
+                            <div class="w-14 h-14 rounded-2xl bg-rose-100/80 group-hover:bg-rose-500 text-rose-600 group-hover:text-white flex items-center justify-center transition-all shadow-sm group-active:scale-95 relative">
+                                <i data-lucide="utensils" class="w-7 h-7 stroke-[2.2]"></i>
+                                <span class="absolute -top-1 -right-1 bg-rose-600 text-white text-[8px] font-extrabold px-1.5 py-0.2 rounded-full">DISKON</span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700">Kuliner</span>
+                        </button>
+
+                        <!-- KirimPaket -->
+                        <button onclick="openService('send')" class="flex flex-col items-center gap-1.5 group">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-100/80 group-hover:bg-amber-500 text-amber-600 group-hover:text-white flex items-center justify-center transition-all shadow-sm group-active:scale-95">
+                                <i data-lucide="package" class="w-7 h-7 stroke-[2.2]"></i>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700">KirimPaket</span>
+                        </button>
+
+                        <!-- Belanja -->
+                        <button onclick="openService('mart')" class="flex flex-col items-center gap-1.5 group">
+                            <div class="w-14 h-14 rounded-2xl bg-orange-100/80 group-hover:bg-orange-500 text-orange-600 group-hover:text-white flex items-center justify-center transition-all shadow-sm group-active:scale-95">
+                                <i data-lucide="shopping-basket" class="w-7 h-7 stroke-[2.2]"></i>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700">Belanja</span>
+                        </button>
+
+                        <!-- Pulsa & Tagihan -->
+                        <button onclick="openService('bills')" class="flex flex-col items-center gap-1.5 group">
+                            <div class="w-14 h-14 rounded-2xl bg-sky-100/80 group-hover:bg-sky-500 text-sky-600 group-hover:text-white flex items-center justify-center transition-all shadow-sm group-active:scale-95">
+                                <i data-lucide="smartphone-charging" class="w-7 h-7 stroke-[2.2]"></i>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700">Tagihan</span>
+                        </button>
+
+                        <!-- Promo -->
+                        <button onclick="switchTab('promo')" class="flex flex-col items-center gap-1.5 group">
+                            <div class="w-14 h-14 rounded-2xl bg-purple-100/80 group-hover:bg-purple-600 text-purple-600 group-hover:text-white flex items-center justify-center transition-all shadow-sm group-active:scale-95">
+                                <i data-lucide="badge-percent" class="w-7 h-7 stroke-[2.2]"></i>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700">Promo</span>
+                        </button>
+
+                        <!-- Lainnya / Donasi -->
+                        <button onclick="showToast('Fitur GoDonasi & GoTix segera hadir di kotamu!', 'info')" class="flex flex-col items-center gap-1.5 group">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-200/80 group-hover:bg-slate-700 text-slate-600 group-hover:text-white flex items-center justify-center transition-all shadow-sm group-active:scale-95">
+                                <i data-lucide="layout-grid" class="w-7 h-7 stroke-[2.2]"></i>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700">Lainnya</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Promo Carousel Banner -->
+                <div class="mt-6">
+                    <div class="px-4 flex items-center justify-between mb-2.5">
+                        <h2 class="text-sm font-extrabold text-slate-800">Promo Spesial Hari Ini 🔥</h2>
+                        <button onclick="switchTab('promo')" class="text-xs font-bold text-[#00AA13]">Lihat Semua</button>
+                    </div>
+                    <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-1">
+                        <!-- Banner 1 -->
+                        <div onclick="switchTab('promo')" class="min-w-[270px] bg-gradient-to-r from-[#00AA13] to-emerald-600 rounded-2xl p-4 text-white shadow-sm cursor-pointer relative overflow-hidden shrink-0">
+                            <div class="relative z-10">
+                                <span class="bg-white/20 text-[10px] font-bold px-2 py-0.5 rounded-full">KODE: HEMATJALAN</span>
+                                <h3 class="text-base font-extrabold mt-1.5 leading-snug">Diskon OjekMotor 50%</h3>
+                                <p class="text-xs text-emerald-100 mt-0.5">Keliling kota tanpa bikin kantong bolong!</p>
+                            </div>
+                            <i data-lucide="bike" class="w-20 h-20 absolute -right-3 -bottom-3 text-white/15 rotate-[-12deg]"></i>
+                        </div>
+                        <!-- Banner 2 -->
+                        <div onclick="openService('food')" class="min-w-[270px] bg-gradient-to-r from-rose-500 to-orange-500 rounded-2xl p-4 text-white shadow-sm cursor-pointer relative overflow-hidden shrink-0">
+                            <div class="relative z-10">
+                                <span class="bg-white/20 text-[10px] font-bold px-2 py-0.5 rounded-full">PESTA KULINER</span>
+                                <h3 class="text-base font-extrabold mt-1.5 leading-snug">Gratis Ongkir Kuliner</h3>
+                                <p class="text-xs text-rose-100 mt-0.5">Pesan makan siang favorit sepuasnya.</p>
+                            </div>
+                            <i data-lucide="utensils" class="w-20 h-20 absolute -right-3 -bottom-3 text-white/15 rotate-[-12deg]"></i>
+                        </div>
+                        <!-- Banner 3 -->
+                        <div onclick="openService('bills')" class="min-w-[270px] bg-gradient-to-r from-sky-600 to-indigo-600 rounded-2xl p-4 text-white shadow-sm cursor-pointer relative overflow-hidden shrink-0">
+                            <div class="relative z-10">
+                                <span class="bg-white/20 text-[10px] font-bold px-2 py-0.5 rounded-full">CASHBACK POIN</span>
+                                <h3 class="text-base font-extrabold mt-1.5 leading-snug">Beli Token Listrik Instan</h3>
+                                <p class="text-xs text-sky-100 mt-0.5">Proses 1 detik langsung masuk meteran.</p>
+                            </div>
+                            <i data-lucide="zap" class="w-20 h-20 absolute -right-3 -bottom-3 text-white/15 rotate-[-12deg]"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommended Kuliner Section -->
+                <div class="mt-6 px-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h2 class="text-sm font-extrabold text-slate-800">Kuliner Terlaris di Sekitarmu 🍽️</h2>
+                            <p class="text-[11px] text-slate-500">Diantar cepat dalam 20-30 menit</p>
+                        </div>
+                        <button onclick="openService('food')" class="text-xs font-bold text-[#00AA13]">Menu Lain</button>
+                    </div>
+                    <div id="home-food-recommendations" class="grid grid-cols-2 gap-3">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Quick Destinations -->
+                <div class="mt-6 px-4 pb-4">
+                    <h2 class="text-sm font-extrabold text-slate-800 mb-2.5">Mau Pergi ke Mana Hari Ini? 📍</h2>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm divide-y divide-slate-100">
+                        <button onclick="quickRideTo('Alun-Alun Situbondo')" class="w-full p-3 flex items-center gap-3 hover:bg-slate-50 transition text-left">
+                            <div class="w-9 h-9 rounded-full bg-emerald-50 text-[#00AA13] flex items-center justify-center shrink-0">
+                                <i data-lucide="trees" class="w-4 h-4"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">Alun-Alun Situbondo</p>
+                                <p class="text-[11px] text-slate-400 truncate">Jl. PB Sudirman • 2.4 km</p>
+                            </div>
+                            <span class="text-xs font-bold text-[#00AA13]">Rp 10.000</span>
+                        </button>
+                        <button onclick="quickRideTo('Pantai Pasir Putih')" class="w-full p-3 flex items-center gap-3 hover:bg-slate-50 transition text-left">
+                            <div class="w-9 h-9 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="waves" class="w-4 h-4"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">Wisata Pantai Pasir Putih</p>
+                                <p class="text-[11px] text-slate-400 truncate">Jl. Raya Pasir Putih • 14.5 km</p>
+                            </div>
+                            <span class="text-xs font-bold text-[#00AA13]">Rp 32.000</span>
+                        </button>
+                        <button onclick="quickRideTo('RSUD dr. Abdoer Rahem')" class="w-full p-3 flex items-center gap-3 hover:bg-slate-50 transition text-left">
+                            <div class="w-9 h-9 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="building-2" class="w-4 h-4"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">RSUD dr. Abdoer Rahem</p>
+                                <p class="text-[11px] text-slate-400 truncate">Jl. Anggrek No. 68 • 3.1 km</p>
+                            </div>
+                            <span class="text-xs font-bold text-[#00AA13]">Rp 12.000</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PROMO & VOUCHER -->
+            <div id="tab-promo" class="tab-view hidden fade-in">
+                <div class="bg-white px-4 pt-5 pb-4 border-b border-slate-100 sticky top-0 z-20">
+                    <h1 class="text-lg font-extrabold text-slate-900">Promo & Voucher Kamu 🎟️</h1>
+                    <p class="text-xs text-slate-500">Klaim voucher di bawah untuk hemat di setiap transaksi</p>
+                </div>
+                <div id="promo-list-container" class="p-4 space-y-3">
+                    <!-- Vouchers rendered via JS -->
+                </div>
+            </div>
+
+            <!-- TAB 3: PESANAN (ORDERS & LIVE TRACKING) -->
+            <div id="tab-orders" class="tab-view hidden fade-in">
+                <div class="bg-white px-4 pt-5 pb-3 border-b border-slate-100 sticky top-0 z-20">
+                    <h1 class="text-lg font-extrabold text-slate-900 mb-3">Aktivitas & Pesanan 📋</h1>
+                    <div class="flex bg-slate-100 p-1 rounded-xl">
+                        <button id="btn-order-active" onclick="toggleOrderSubtab('active')" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-white text-[#00AA13] shadow-sm transition">Dalam Proses</button>
+                        <button id="btn-order-history" onclick="toggleOrderSubtab('history')" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-500 transition">Riwayat Selesai</button>
+                    </div>
+                </div>
+
+                <!-- Active Orders List -->
+                <div id="orders-active-container" class="p-4 space-y-3">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <!-- Past Orders History List -->
+                <div id="orders-history-container" class="hidden p-4 space-y-3">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- TAB 4: CHAT (INBOX & LIVE DRIVER CHAT) -->
+            <div id="tab-chat" class="tab-view hidden fade-in h-full flex flex-col">
+                <!-- Chat List View -->
+                <div id="chat-list-view" class="flex-1 flex flex-col">
+                    <div class="bg-white px-4 pt-5 pb-4 border-b border-slate-100">
+                        <h1 class="text-lg font-extrabold text-slate-900">Pesan & Bantuan 💬</h1>
+                        <p class="text-xs text-slate-500">Komunikasi langsung dengan mitra driver & kurir</p>
+                    </div>
+                    <div id="chat-threads-list" class="p-4 space-y-2.5 flex-1">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Active Chat Conversation View -->
+                <div id="chat-room-view" class="hidden flex-col h-[calc(100dvh-76px)] sm:h-[768px] bg-slate-100">
+                    <!-- Chat Header -->
+                    <div class="bg-white px-3 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
+                        <div class="flex items-center gap-2.5">
+                            <button onclick="closeChatRoom()" class="p-1.5 hover:bg-slate-100 rounded-full">
+                                <i data-lucide="arrow-left" class="w-5 h-5 text-slate-700"></i>
+                            </button>
+                            <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center" id="chat-room-avatar">BS</div>
+                            <div>
+                                <h3 id="chat-room-name" class="text-xs font-extrabold text-slate-800">Budi Santoso</h3>
+                                <p id="chat-room-plate" class="text-[10px] text-[#00AA13] font-semibold">P 4821 XY • Online</p>
+                            </div>
+                        </div>
+                        <button onclick="simulateCallDriver()" class="w-9 h-9 rounded-full bg-emerald-50 text-[#00AA13] flex items-center justify-center hover:bg-emerald-100">
+                            <i data-lucide="phone" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Chat Messages Area -->
+                    <div id="chat-messages-area" class="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
+                        <!-- Messages injected via JS -->
+                    </div>
+
+                    <!-- Quick Replies -->
+                    <div class="bg-white px-3 pt-2 flex gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-100 shrink-0">
+                        <button onclick="sendQuickChat('Saya sudah di titik jemput ya Pak')" class="text-[11px] bg-slate-100 hover:bg-emerald-50 hover:text-[#00AA13] text-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition">Saya sudah di titik jemput</button>
+                        <button onclick="sendQuickChat('Mohon ditunggu sebentar ya')" class="text-[11px] bg-slate-100 hover:bg-emerald-50 hover:text-[#00AA13] text-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition">Ditunggu sebentar ya</button>
+                        <button onclick="sendQuickChat('Sesuai titik aplikasi ya Pak')" class="text-[11px] bg-slate-100 hover:bg-emerald-50 hover:text-[#00AA13] text-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap transition">Sesuai titik aplikasi</button>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <form onsubmit="handleSendChat(event)" class="bg-white p-3 flex items-center gap-2 shrink-0">
+                        <input id="chat-input-field" type="text" placeholder="Ketik pesan ke driver..." class="flex-1 bg-slate-100 rounded-full px-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00AA13]">
+                        <button type="submit" class="w-9 h-9 rounded-full bg-[#00AA13] text-white flex items-center justify-center hover:bg-emerald-700 transition shrink-0">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB 5: AKUN (PROFILE & SETTINGS) -->
+            <div id="tab-account" class="tab-view hidden fade-in">
+                <div class="bg-gradient-to-br from-[#00AA13] via-[#009411] to-emerald-800 text-white pt-6 pb-9 px-4 rounded-b-[30px] shadow-md">
+                    <div class="flex items-center justify-between mb-4">
+                        <h1 class="text-base font-extrabold tracking-tight">Profil & Akun Saya</h1>
+                        <button onclick="openEditProfileModal()" class="bg-white/20 hover:bg-white/30 backdrop-blur-xs text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 transition">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Profil
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <!-- Avatar with Camera Button -->
+                        <div class="relative shrink-0">
+                            <div id="account-profile-avatar" onclick="openAvatarPickerModal()" class="w-20 h-20 rounded-full bg-white text-[#00AA13] font-extrabold text-2xl flex items-center justify-center border-4 border-emerald-200/50 shadow-lg overflow-hidden cursor-pointer">
+                                AP
+                            </div>
+                            <button onclick="openAvatarPickerModal()" title="Ubah Foto Profil" class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-900 flex items-center justify-center border-2 border-white shadow-md transition">
+                                <i data-lucide="camera" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                            </button>
+                        </div>
+
+                        <!-- User Identity -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <h2 id="account-profile-name" class="text-base font-extrabold truncate">Andi Pratama</h2>
+                                <span class="bg-amber-400 text-slate-900 text-[9px] font-extrabold px-2 py-0.5 rounded-full shrink-0">GoNusantara Plus • Gold</span>
+                            </div>
+                            <p id="account-profile-phone" class="text-xs text-emerald-100 mt-1 font-medium">+62 812-3456-7890</p>
+                            <p id="account-profile-email" class="text-[11px] text-emerald-200 truncate">andi.pratama@gonusantara.id</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 space-y-4 -mt-5">
+                    <!-- DompetKita Summary & Direct Balance Editor Card -->
+                    <div class="bg-white rounded-2xl p-4 shadow-md border border-slate-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] font-bold text-slate-400">Saldo DompetKita Aktif</p>
+                                <p id="account-wallet-balance" class="text-lg font-extrabold text-slate-900">Rp 250.000</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openTopUpModal()" class="bg-emerald-50 hover:bg-emerald-100 text-[#00AA13] text-xs font-extrabold px-3 py-2 rounded-xl transition">
+                                    + Top Up
+                                </button>
+                                <button onclick="openEditBalanceModal()" class="bg-[#00AA13] hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl shadow-xs flex items-center gap-1 transition">
+                                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Atur Saldo
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 divide-x divide-slate-100 text-center pt-2.5 border-t border-slate-100">
+                            <div>
+                                <p class="text-[10px] text-slate-400">Total Perjalanan</p>
+                                <p id="stat-total-trips" class="text-sm font-extrabold text-slate-800 mt-0.5">24</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-slate-400">Poin Loyalitas</p>
+                                <p id="stat-account-points" class="text-sm font-extrabold text-amber-600 mt-0.5">1.250</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-slate-400">Voucher Aktif</p>
+                                <p id="stat-account-vouchers" class="text-sm font-extrabold text-[#00AA13] mt-0.5">4</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account & Security Menus -->
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm divide-y divide-slate-100 overflow-hidden">
+                        <button onclick="openEditProfileModal()" class="w-full p-3.5 flex items-center justify-between hover:bg-slate-50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#00AA13] flex items-center justify-center"><i data-lucide="user-cog" class="w-4 h-4"></i></div>
+                                <div class="text-left">
+                                    <p class="text-xs font-bold text-slate-800">Ubah Data Diri & Alamat Utama</p>
+                                    <p class="text-[10px] text-slate-400">Nama, nomor telepon, email, alamat rumah & kantor</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                        </button>
+                        <button onclick="openAvatarPickerModal()" class="w-full p-3.5 flex items-center justify-between hover:bg-slate-50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i data-lucide="image" class="w-4 h-4"></i></div>
+                                <div class="text-left">
+                                    <p class="text-xs font-bold text-slate-800">Ubah Foto Profil</p>
+                                    <p class="text-[10px] text-slate-400">Unggah dari galeri atau pilih avatar ilustrasi</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                        </button>
+                        <button onclick="openPinSecurityModal()" class="w-full p-3.5 flex items-center justify-between hover:bg-slate-50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4"></i></div>
+                                <div class="text-left">
+                                    <p class="text-xs font-bold text-slate-800">PIN Keamanan DompetKita</p>
+                                    <p id="account-pin-status" class="text-[10px] text-emerald-600 font-semibold">Aktif (6 Digit Terlindungi)</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                        </button>
+                        <div class="w-full p-3.5 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="bell" class="w-4 h-4"></i></div>
+                                <div class="text-left">
+                                    <p class="text-xs font-bold text-slate-800">Notifikasi Promo & Perjalanan</p>
+                                    <p class="text-[10px] text-slate-400">Info status driver & diskon harian</p>
+                                </div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input id="toggle-notifications" type="checkbox" checked onchange="toggleNotifSetting()" class="sr-only peer">
+                                <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#00AA13]"></div>
+                            </label>
+                        </div>
+                        <button onclick="resetDemoData()" class="w-full p-3.5 flex items-center justify-between hover:bg-rose-50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></div>
+                                <div class="text-left">
+                                    <p class="text-xs font-bold text-rose-600">Reset Data ke Awal</p>
+                                    <p class="text-[10px] text-slate-400">Kembalikan profil, saldo & riwayat bawaan</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- ================= BOTTOM NAVIGATION BAR ================= -->
+        <nav id="bottom-nav" class="bg-white border-t border-slate-200/80 px-2 py-2 flex justify-around items-center shrink-0 z-30">
+            <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[#00AA13] transition">
+                <i data-lucide="home" class="w-5 h-5 stroke-[2.3]"></i>
+                <span class="text-[10px] font-extrabold">Beranda</span>
+            </button>
+            <button onclick="switchTab('promo')" data-tab="promo" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+                <i data-lucide="percent" class="w-5 h-5 stroke-[2.2]"></i>
+                <span class="text-[10px] font-bold">Promo</span>
+            </button>
+            <button onclick="switchTab('orders')" data-tab="orders" class="nav-btn relative flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+                <i data-lucide="receipt" class="w-5 h-5 stroke-[2.2]"></i>
+                <span id="nav-orders-dot" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-rose-500"></span>
+                <span class="text-[10px] font-bold">Pesanan</span>
+            </button>
+            <button onclick="switchTab('chat')" data-tab="chat" class="nav-btn relative flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+                <i data-lucide="message-circle" class="w-5 h-5 stroke-[2.2]"></i>
+                <span id="nav-chat-dot" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-[#00AA13]"></span>
+                <span class="text-[10px] font-bold">Chat</span>
+            </button>
+            <button onclick="switchTab('account')" data-tab="account" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400 hover:text-slate-600 transition">
+                <i data-lucide="user" class="w-5 h-5 stroke-[2.2]"></i>
+                <span class="text-[10px] font-bold">Akun</span>
+            </button>
+        </nav>
+
+        <!-- ================= FULL-SCREEN SERVICE OVERLAYS (MODALS / DRAWERS) ================= -->
+
+        <!-- 1. RIDE & CAR BOOKING OVERLAY + LIVE MAP SIMULATION -->
+        <div id="modal-ride" class="hidden absolute inset-0 bg-slate-50 z-40 flex flex-col slide-up">
+            <!-- Top Bar -->
+            <div class="bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0 z-10 shadow-sm">
+                <div class="flex items-center gap-2.5">
+                    <button onclick="closeService('modal-ride')" class="p-1.5 bg-slate-100 hover:bg-slate-200 rounded-full transition">
+                        <i data-lucide="arrow-left" class="w-4 h-4 text-slate-700"></i>
+                    </button>
+                    <div>
+                        <h2 id="ride-service-title" class="text-sm font-extrabold text-slate-900">OjekMotor</h2>
+                        <p id="ride-service-subtitle" class="text-[10px] text-slate-500">Cepat, praktis & hemat menembus kemacetan</p>
+                    </div>
+                </div>
+                <span id="ride-eta-badge" class="bg-emerald-50 text-[#00AA13] text-[10px] font-extrabold px-2.5 py-1 rounded-full">Estimasi 8 mnt</span>
+            </div>
+
+            <!-- Interactive SVG City Map Area -->
+            <div class="relative flex-1 city-map-bg overflow-hidden min-h-[240px]">
+                <svg id="city-map-svg" viewBox="0 0 400 320" class="w-full h-full object-cover">
+                    <!-- Parks & River -->
+                    <rect x="20" y="20" width="90" height="70" rx="12" fill="#bbf7d0" opacity="0.7" />
+                    <text x="65" y="58" font-size="9" fill="#15803d" text-anchor="middle" font-weight="bold">Alun-Alun</text>
+                    <path d="M 320 0 Q 340 160 300 320" stroke="#bae6fd" stroke-width="18" fill="none" />
+                    
+                    <!-- City Roads Grid -->
+                    <g stroke="#ffffff" stroke-width="10" stroke-linecap="round">
+                        <line x1="0" y1="110" x2="400" y2="110" />
+                        <line x1="0" y1="220" x2="400" y2="220" />
+                        <line x1="130" y1="0" x2="130" y2="320" />
+                        <line x1="260" y1="0" x2="260" y2="320" />
+                    </g>
+                    <g stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4">
+                        <line x1="0" y1="110" x2="400" y2="110" />
+                        <line x1="0" y1="220" x2="400" y2="220" />
+                        <line x1="130" y1="0" x2="130" y2="320" />
+                        <line x1="260" y1="0" x2="260" y2="320" />
+                    </g>
+
+                    <!-- Route Path (Active Trip) -->
+                    <path id="map-route-line" d="M 70 220 L 130 220 L 130 110 L 260 110 L 260 65" fill="none" stroke="#00AA13" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                    <path id="map-route-progress" d="M 70 220 L 130 220 L 130 110 L 260 110 L 260 65" fill="none" stroke="#34d399" stroke-width="5" stroke-dasharray="6 6" />
+
+                    <!-- Pickup Pin -->
+                    <g id="map-pickup-pin" transform="translate(70, 220)">
+                        <circle r="14" fill="#00AA13" opacity="0.2" class="animate-pulse-ring" />
+                        <circle r="7" fill="#00AA13" stroke="#ffffff" stroke-width="2.5" />
+                        <rect x="-26" y="-26" width="52" height="16" rx="6" fill="#0f172a" />
+                        <text x="0" y="-15" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="bold">Jemput</text>
+                    </g>
+
+                    <!-- Destination Pin -->
+                    <g id="map-dest-pin" transform="translate(260, 65)">
+                        <circle r="7" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5" />
+                        <rect x="-26" y="-26" width="52" height="16" rx="6" fill="#f43f5e" />
+                        <text x="0" y="-15" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="bold">Tujuan</text>
+                    </g>
+
+                    <!-- Animated Driver Marker -->
+                    <g id="map-driver-marker" transform="translate(70, 220)" class="hidden">
+                        <circle r="13" fill="#ffffff" stroke="#00AA13" stroke-width="3" />
+                        <text id="map-driver-emoji" x="0" y="4" font-size="13" text-anchor="middle">🛵</text>
+                    </g>
+                </svg>
+
+                <!-- Floating Status Overlay on Map during Active Ride -->
+                <div id="ride-live-status-pill" class="hidden absolute top-3 left-3 right-3 bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-lg border border-emerald-100">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span id="ride-status-text" class="text-xs font-extrabold text-[#00AA13]">Mencari driver terdekat...</span>
+                        <span id="ride-progress-pct" class="text-[11px] font-bold text-slate-500">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="ride-progress-bar" class="h-full bg-[#00AA13] transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Booking Sheet OR Active Driver Sheet -->
+            <div id="ride-booking-panel" class="bg-white rounded-t-3xl p-4 shadow-[0_-8px_25px_rgba(0,0,0,0.06)] border-t border-slate-100 shrink-0 space-y-3">
+                <!-- Pickup & Destination Selectors -->
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/70 space-y-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-3 h-3 rounded-full bg-[#00AA13] ring-4 ring-emerald-100 shrink-0"></div>
+                        <div class="flex-1">
+                            <p class="text-[10px] text-slate-400 font-semibold">Titik Jemput</p>
+                            <input id="ride-pickup-input" type="text" value="Jl. Pemuda No. 45, Situbondo" class="w-full bg-transparent text-xs font-bold text-slate-800 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="border-t border-slate-200/70 ml-5"></div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-3 h-3 rounded-full bg-rose-500 ring-4 ring-rose-100 shrink-0"></div>
+                        <div class="flex-1">
+                            <p class="text-[10px] text-slate-400 font-semibold">Tujuan</p>
+                            <select id="ride-dest-select" onchange="recalculateRideFare()" class="w-full bg-transparent text-xs font-bold text-slate-800 focus:outline-none">
+                                <option value="Alun-Alun Situbondo" data-km="2.4">Alun-Alun Situbondo (2.4 km)</option>
+                                <option value="RSUD dr. Abdoer Rahem" data-km="3.1">RSUD dr. Abdoer Rahem (3.1 km)</option>
+                                <option value="Stasiun / Terminal Situbondo" data-km="4.2">Terminal Situbondo (4.2 km)</option>
+                                <option value="KDS Mall Situbondo" data-km="2.9">KDS Mall Situbondo (2.9 km)</option>
+                                <option value="Wisata Pantai Pasir Putih" data-km="14.5">Wisata Pantai Pasir Putih (14.5 km)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vehicle Tier Options (Dynamic for Motor vs Car) -->
+                <div id="ride-tiers-container" class="grid grid-cols-3 gap-2">
+                    <!-- Injected by JS -->
+                </div>
+
+                <!-- Payment & Promo Row -->
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <select id="ride-payment-method" class="bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl focus:outline-none">
+                        <option value="wallet">💳 DompetKita</option>
+                        <option value="cash">💵 Tunai</option>
+                    </select>
+
+                    <button onclick="applyBestRidePromo()" id="ride-promo-btn" class="flex-1 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-between transition">
+                        <span id="ride-promo-label" class="truncate">🎟️ Pakai Promo</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0"></i>
+                    </button>
+                </div>
+
+                <!-- Confirm Ride Button -->
+                <button onclick="startRideOrder()" class="w-full bg-[#00AA13] hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-between px-5 transition">
+                    <span>Pesan Sekarang</span>
+                    <span id="ride-final-price">Rp 10.000</span>
+                </button>
+            </div>
+
+            <!-- Active Driver Panel (Shown while searching / riding) -->
+            <div id="ride-active-panel" class="hidden bg-white rounded-t-3xl p-4 shadow-[0_-8px_25px_rgba(0,0,0,0.08)] border-t border-slate-100 shrink-0 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-[#00AA13] font-extrabold text-base flex items-center justify-center relative">
+                            <span id="driver-avatar-initials">BS</span>
+                            <span class="absolute -bottom-1 -right-1 bg-amber-400 text-slate-900 text-[9px] font-extrabold px-1.5 rounded-full flex items-center">★ 4.9</span>
+                        </div>
+                        <div>
+                            <h3 id="driver-name-display" class="text-sm font-extrabold text-slate-900">Budi Santoso</h3>
+                            <p id="driver-vehicle-display" class="text-xs text-slate-500">Honda Vario 160 • <span class="font-bold text-slate-800">P 4821 XY</span></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openChatWithCurrentDriver()" class="w-10 h-10 rounded-full bg-emerald-50 text-[#00AA13] flex items-center justify-center hover:bg-emerald-100">
+                            <i data-lucide="message-square" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="simulateCallDriver()" class="w-10 h-10 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center hover:bg-sky-100">
+                            <i data-lucide="phone" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-xl p-2.5 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">Tujuan: <strong id="active-ride-dest" class="text-slate-800">Alun-Alun</strong></span>
+                    <span id="active-ride-fare" class="font-extrabold text-[#00AA13]">Rp 10.000</span>
+                </div>
+
+                <div class="flex gap-2">
+                    <button id="btn-cancel-ride" onclick="cancelActiveRide()" class="flex-1 py-2.5 rounded-xl border border-rose-200 text-rose-600 font-bold text-xs hover:bg-rose-50 transition">Batalkan</button>
+                    <button id="btn-fast-forward-ride" onclick="completeRideImmediately()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition">Selesaikan Simulasi ⚡</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. KULINER (GOFOOD) OVERLAY -->
+        <div id="modal-food" class="hidden absolute inset-0 bg-slate-50 z-40 flex flex-col slide-up">
+            <!-- Header -->
+            <div class="bg-white px-4 pt-4 pb-3 border-b border-slate-100 shrink-0">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <button onclick="closeService('modal-food')" class="p-1.5 bg-slate-100 hover:bg-slate-200 rounded-full">
+                        <i data-lucide="arrow-left" class="w-4 h-4 text-slate-700"></i>
+                    </button>
+                    <div class="flex-1">
+                        <h2 class="text-sm font-extrabold text-slate-900">Kuliner Nusantara 🍽️</h2>
+                        <p class="text-[10px] text-slate-500 truncate">Antar ke: <span id="food-delivery-addr">Jl. Pemuda No. 45</span></p>
+                    </div>
+                </div>
+
+                <!-- Search Food -->
+                <div class="relative mb-3">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input id="food-search-input" oninput="filterFoodMenu()" type="text" placeholder="Cari ayam geprek, bakso, kopi..." class="w-full bg-slate-100 rounded-full pl-9 pr-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00AA13]">
+                </div>
+
+                <!-- Category Chips -->
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                    <button onclick="setFoodCategory('Semua')" class="food-cat-btn bg-[#00AA13] text-white text-[11px] font-bold px-3 py-1 rounded-full shrink-0">Semua</button>
+                    <button onclick="setFoodCategory('Ayam & Nasi')" class="food-cat-btn bg-slate-100 text-slate-600 text-[11px] font-bold px-3 py-1 rounded-full shrink-0">Ayam & Nasi</button>
+                    <button onclick="setFoodCategory('Bakso & Mie')" class="food-cat-btn bg-slate-100 text-slate-600 text-[11px] font-bold px-3 py-1 rounded-full shrink-0">Bakso & Mie</button>
+                    <button onclick="setFoodCategory('Minuman & Kopi')" class="food-cat-btn bg-slate-100 text-slate-600 text-[11px] font-bold px-3 py-1 rounded-full shrink-0">Minuman & Kopi</button>
+                    <button onclick="setFoodCategory('Cemilan')" class="food-cat-btn bg-slate-100 text-slate-600 text-[11px] font-bold px-3 py-1 rounded-full shrink-0">Cemilan</button>
+                </div>
+            </div>
+
+            <!-- Food Items List -->
+            <div id="food-catalog-list" class="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar pb-28">
+                <!-- Rendered via JS -->
+            </div>
+
+            <!-- Floating Cart Bar -->
+            <div id="food-cart-bar" class="hidden absolute bottom-4 left-4 right-4 bg-[#00AA13] text-white rounded-2xl p-3.5 shadow-xl shadow-emerald-600/30 flex items-center justify-between cursor-pointer hover:bg-emerald-700 transition" onclick="openCartCheckout('food')">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm" id="food-cart-count">0</div>
+                    <div>
+                        <p class="text-xs font-extrabold">Lihat Keranjang Kuliner</p>
+                        <p class="text-[10px] text-emerald-100">Termasuk estimasi ongkir Rp 6.000</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span id="food-cart-total" class="text-sm font-extrabold">Rp 0</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. KIRIM PAKET (GOSEND) OVERLAY -->
+        <div id="modal-send" class="hidden absolute inset-0 bg-slate-50 z-40 flex flex-col slide-up">
+            <div class="bg-white px-4 py-3.5 border-b border-slate-100 flex items-center gap-2.5 shrink-0">
+                <button onclick="closeService('modal-send')" class="p-1.5 bg-slate-100 hover:bg-slate-200 rounded-full">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-slate-700"></i>
+                </button>
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">KirimPaket Instan 📦</h2>
+                    <p class="text-[10px] text-slate-500">Kurir motor sameday dalam kota (Maks 20 kg)</p>
+                </div>
+            </div>
+
+            <form onsubmit="submitSendPackage(event)" class="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <h3 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5"><i data-lucide="arrow-up-circle" class="w-4 h-4 text-[#00AA13]"></i> Detail Pengirim</h3>
+                    <input id="send-sender-name" type="text" value="Andi Pratama" required placeholder="Nama Pengirim" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                    <input id="send-pickup-addr" type="text" value="Jl. Pemuda No. 45, Situbondo" required placeholder="Alamat Penjemputan" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <h3 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5"><i data-lucide="arrow-down-circle" class="w-4 h-4 text-rose-500"></i> Detail Penerima</h3>
+                    <input id="send-receiver-name" type="text" placeholder="Nama Penerima (misal: Ibu Siti)" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                    <input id="send-receiver-phone" type="tel" placeholder="Nomor HP Penerima (08xx)" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                    <input id="send-dest-addr" type="text" placeholder="Alamat Tujuan Lengkap" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                </div>
+
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <h3 class="text-xs font-extrabold text-slate-800">Informasi Paket</h3>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="pkg-size" value="12000" checked onchange="updateSendPrice()" class="peer hidden">
+                            <div class="border border-slate-200 peer-checked:border-[#00AA13] peer-checked:bg-emerald-50 rounded-xl p-2.5 text-center transition">
+                                <p class="text-xs font-extrabold text-slate-800">Kecil</p>
+                                <p class="text-[10px] text-slate-500">Maks 5 kg</p>
+                                <p class="text-[11px] font-bold text-[#00AA13] mt-1">Rp 12.000</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="pkg-size" value="18000" onchange="updateSendPrice()" class="peer hidden">
+                            <div class="border border-slate-200 peer-checked:border-[#00AA13] peer-checked:bg-emerald-50 rounded-xl p-2.5 text-center transition">
+                                <p class="text-xs font-extrabold text-slate-800">Sedang</p>
+                                <p class="text-[10px] text-slate-500">Maks 12 kg</p>
+                                <p class="text-[11px] font-bold text-[#00AA13] mt-1">Rp 18.000</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="pkg-size" value="25000" onchange="updateSendPrice()" class="peer hidden">
+                            <div class="border border-slate-200 peer-checked:border-[#00AA13] peer-checked:bg-emerald-50 rounded-xl p-2.5 text-center transition">
+                                <p class="text-xs font-extrabold text-slate-800">Besar</p>
+                                <p class="text-[10px] text-slate-500">Maks 20 kg</p>
+                                <p class="text-[11px] font-bold text-[#00AA13] mt-1">Rp 25.000</p>
+                            </div>
+                        </label>
+                    </div>
+                    <input id="send-item-desc" type="text" placeholder="Isi paket (Dokumen, Baju, Makanan, dll)" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                </div>
+
+                <button type="submit" class="w-full bg-[#00AA13] hover:bg-emerald-700 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg flex items-center justify-between px-5 transition">
+                    <span>Panggil Kurir Sekarang</span>
+                    <span id="send-total-price">Rp 12.000</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- 4. BELANJA MINIMARKET (GOMART) OVERLAY -->
+        <div id="modal-mart" class="hidden absolute inset-0 bg-slate-50 z-40 flex flex-col slide-up">
+            <div class="bg-white px-4 py-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <button onclick="closeService('modal-mart')" class="p-1.5 bg-slate-100 hover:bg-slate-200 rounded-full">
+                        <i data-lucide="arrow-left" class="w-4 h-4 text-slate-700"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-900">Belanja Harian 🛒</h2>
+                        <p class="text-[10px] text-slate-500">Kebutuhan rumah tangga diantar 25 menit</p>
+                    </div>
+                </div>
+                <span class="bg-orange-100 text-orange-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full">Minimarket Express</span>
+            </div>
+
+            <div id="mart-catalog-grid" class="flex-1 overflow-y-auto p-4 grid grid-cols-2 gap-3 no-scrollbar pb-28">
+                <!-- Rendered via JS -->
+            </div>
+
+            <!-- Mart Cart Bar -->
+            <div id="mart-cart-bar" class="hidden absolute bottom-4 left-4 right-4 bg-orange-500 text-white rounded-2xl p-3.5 shadow-xl flex items-center justify-between cursor-pointer hover:bg-orange-600 transition" onclick="openCartCheckout('mart')">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm" id="mart-cart-count">0</div>
+                    <div>
+                        <p class="text-xs font-extrabold">Checkout Belanjaan</p>
+                        <p class="text-[10px] text-orange-100">Gratis biaya pengemasan</p>
+                    </div>
+                </div>
+                <span id="mart-cart-total" class="text-sm font-extrabold">Rp 0</span>
+            </div>
+        </div>
+
+        <!-- 5. PULSA & TAGIHAN (GOPULSA / BILLS) OVERLAY -->
+        <div id="modal-bills" class="hidden absolute inset-0 bg-slate-50 z-40 flex flex-col slide-up">
+            <div class="bg-white px-4 py-3.5 border-b border-slate-100 flex items-center gap-2.5 shrink-0">
+                <button onclick="closeService('modal-bills')" class="p-1.5 bg-slate-100 hover:bg-slate-200 rounded-full">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-slate-700"></i>
+                </button>
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">Pulsa, Data & Token Listrik ⚡</h2>
+                    <p class="text-[10px] text-slate-500">Bayar instan menggunakan saldo DompetKita</p>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
+                <!-- Service Type Tabs -->
+                <div class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-100">
+                    <button onclick="switchBillTab('pulsa')" id="bill-tab-pulsa" class="py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-white transition">Pulsa</button>
+                    <button onclick="switchBillTab('data')" id="bill-tab-data" class="py-2 rounded-xl text-xs font-bold text-slate-600 transition">Paket Data</button>
+                    <button onclick="switchBillTab('pln')" id="bill-tab-pln" class="py-2 rounded-xl text-xs font-bold text-slate-600 transition">Token PLN</button>
+                </div>
+
+                <!-- Target Number Input -->
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm">
+                    <label id="bill-input-label" class="text-[11px] font-bold text-slate-500 block mb-1.5">Nomor Handphone</label>
+                    <div class="flex items-center gap-2">
+                        <input id="bill-target-number" type="text" value="081234567890" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-800 focus:outline-none focus:border-sky-500">
+                        <span id="bill-provider-badge" class="bg-rose-50 text-rose-600 text-[10px] font-extrabold px-2.5 py-2 rounded-xl">Telkomsel</span>
+                    </div>
+                </div>
+
+                <!-- Denominations Grid -->
+                <div id="bill-options-grid" class="grid grid-cols-2 gap-2.5">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= UTILITY MODALS (TOP UP, QRIS, CART CHECKOUT, RATING, HISTORY) ================= -->
+
+        <!-- Cart Checkout Modal (Shared by Food & Mart) -->
+        <div id="modal-checkout" class="hidden absolute inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end">
+            <div class="bg-white w-full rounded-t-3xl p-5 space-y-4 slide-up max-h-[85%] flex flex-col">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 id="checkout-modal-title" class="text-base font-extrabold text-slate-900">Ringkasan Pesanan</h3>
+                    <button onclick="closeModal('modal-checkout')" class="p-1.5 bg-slate-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+
+                <div id="checkout-items-list" class="flex-1 overflow-y-auto space-y-2.5 no-scrollbar">
+                    <!-- Items -->
+                </div>
+
+                <div>
+                    <label class="text-[11px] font-bold text-slate-500 block mb-1">Catatan untuk Restoran / Kurir</label>
+                    <input id="checkout-note-input" type="text" placeholder="Contoh: Sambal dipisah, jangan terlalu pedas..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-2xl space-y-1.5 text-xs">
+                    <div class="flex justify-between text-slate-500"><span>Subtotal</span><span id="checkout-subtotal">Rp 0</span></div>
+                    <div class="flex justify-between text-slate-500"><span>Biaya Pengantaran</span><span>Rp 6.000</span></div>
+                    <div class="flex justify-between text-emerald-600 font-bold" id="checkout-discount-row"><span>Diskon Voucher</span><span id="checkout-discount">-Rp 0</span></div>
+                    <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1.5 border-t border-slate-200"><span>Total Bayar</span><span id="checkout-grand-total">Rp 0</span></div>
+                </div>
+
+                <button onclick="confirmCartCheckout()" class="w-full bg-[#00AA13] hover:bg-emerald-700 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg transition">
+                    Bayar & Pesan Sekarang
+                </button>
+            </div>
+        </div>
+
+        <!-- Top Up Wallet Modal -->
+        <div id="modal-topup" class="hidden absolute inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end">
+            <div class="bg-white w-full rounded-t-3xl p-5 space-y-4 slide-up">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-900">Top Up DompetKita 💰</h3>
+                    <button onclick="closeModal('modal-topup')" class="p-1.5 bg-slate-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <p class="text-xs text-slate-500">Pilih nominal isi saldo instan bebas biaya admin:</p>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button onclick="processTopUp(50000)" class="py-3 px-2 rounded-2xl border-2 border-slate-100 hover:border-[#00AA13] hover:bg-emerald-50 font-extrabold text-xs text-slate-800 transition">Rp 50.000</button>
+                    <button onclick="processTopUp(100000)" class="py-3 px-2 rounded-2xl border-2 border-slate-100 hover:border-[#00AA13] hover:bg-emerald-50 font-extrabold text-xs text-slate-800 transition">Rp 100.000</button>
+                    <button onclick="processTopUp(200000)" class="py-3 px-2 rounded-2xl border-2 border-slate-100 hover:border-[#00AA13] hover:bg-emerald-50 font-extrabold text-xs text-slate-800 transition">Rp 200.000</button>
+                    <button onclick="processTopUp(300000)" class="py-3 px-2 rounded-2xl border-2 border-slate-100 hover:border-[#00AA13] hover:bg-emerald-50 font-extrabold text-xs text-slate-800 transition">Rp 300.000</button>
+                    <button onclick="processTopUp(500000)" class="py-3 px-2 rounded-2xl border-2 border-slate-100 hover:border-[#00AA13] hover:bg-emerald-50 font-extrabold text-xs text-slate-800 transition">Rp 500.000</button>
+                    <button onclick="processTopUp(1000000)" class="py-3 px-2 rounded-2xl border-2 border-slate-100 hover:border-[#00AA13] hover:bg-emerald-50 font-extrabold text-xs text-slate-800 transition">Rp 1.000.000</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- QRIS Scanner Simulation Modal -->
+        <div id="modal-qris" class="hidden absolute inset-0 bg-slate-900 text-white z-50 flex flex-col justify-between p-5 fade-in">
+            <div class="flex items-center justify-between">
+                <button onclick="closeModal('modal-qris')" class="p-2 bg-white/10 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <span class="text-sm font-extrabold tracking-wide">QRIS Bayar Instan</span>
+                <div class="w-9"></div>
+            </div>
+
+            <div class="flex flex-col items-center text-center my-auto">
+                <div class="relative w-60 h-60 border-2 border-emerald-400 rounded-3xl overflow-hidden flex items-center justify-center bg-slate-800/60 shadow-2xl">
+                    <i data-lucide="qr-code" class="w-32 h-32 text-white/20"></i>
+                    <div class="absolute left-2 right-2 h-1 bg-emerald-400 shadow-[0_0_12px_#34d399] animate-scan"></div>
+                </div>
+                <p class="text-xs text-slate-300 mt-5 max-w-[260px]">Arahkan kamera ke kode QRIS merchant atau klik tombol simulasi di bawah untuk bayar.</p>
+            </div>
+
+            <div class="space-y-2.5">
+                <button onclick="simulateQrisPayment('Kopi Kenangan Situbondo', 24000)" class="w-full bg-[#00AA13] hover:bg-emerald-600 text-white font-extrabold text-xs py-3.5 rounded-2xl transition">
+                    Simulasi Scan Merchant (Rp 24.000)
+                </button>
+            </div>
+        </div>
+
+        <!-- Wallet Transaction History Modal -->
+        <div id="modal-wallet-history" class="hidden absolute inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end">
+            <div class="bg-white w-full rounded-t-3xl p-5 space-y-4 slide-up max-h-[80%] flex flex-col">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="text-base font-extrabold text-slate-900">Riwayat DompetKita</h3>
+                    <button onclick="closeModal('modal-wallet-history')" class="p-1.5 bg-slate-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div id="wallet-transactions-list" class="flex-1 overflow-y-auto space-y-2.5 no-scrollbar">
+                    <!-- Transactions rendered by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Location Picker Modal -->
+        <div id="modal-location" class="hidden absolute inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end">
+            <div class="bg-white w-full rounded-t-3xl p-5 space-y-3 slide-up">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-900">Pilih Lokasi Kamu 📍</h3>
+                    <button onclick="closeModal('modal-location')" class="p-1.5 bg-slate-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div id="saved-locations-list" class="space-y-2">
+                    <!-- Rendered dynamically from user saved addresses -->
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW: Edit Profile Modal (Name, Phone, Email, Home & Office Addresses) -->
+        <div id="modal-edit-profile" class="hidden absolute inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end">
+            <div class="bg-white w-full rounded-t-3xl p-5 space-y-3.5 slide-up max-h-[88%] flex flex-col">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Edit Profil & Alamat ✏️</h3>
+                        <p class="text-[11px] text-slate-500">Perubahan langsung diterapkan ke seluruh layanan</p>
+                    </div>
+                    <button onclick="closeModal('modal-edit-profile')" class="p-1.5 bg-slate-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+
+                <form onsubmit="saveEditedProfile(event)" class="flex-1 overflow-y-auto space-y-3 no-scrollbar pr-0.5">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">Nama Lengkap</label>
+                        <input id="edit-profile-name" type="text" required minlength="2" placeholder="Masukkan nama lengkap" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#00AA13]">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">Nomor Telepon (Indonesia)</label>
+                        <input id="edit-profile-phone" type="tel" required placeholder="Contoh: 081234567890 atau +62812..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#00AA13]">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">Alamat Email</label>
+                        <input id="edit-profile-email" type="email" required placeholder="nama@email.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#00AA13]">
+                    </div>
+                    <div class="pt-1 border-t border-slate-100">
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">Alamat Rumah Tersimpan (Utama)</label>
+                        <input id="edit-profile-home-addr" type="text" required placeholder="Jl. Pemuda No. 45, Situbondo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#00AA13]">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">Alamat Kantor / Kampus Tersimpan</label>
+                        <input id="edit-profile-office-addr" type="text" required placeholder="Jl. PB Sudirman No. 12, Patokan" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#00AA13]">
+                    </div>
+
+                    <button type="submit" class="w-full bg-[#00AA13] hover:bg-emerald-700 text-white font-extrabold text-xs py-3.5 rounded-2xl shadow-lg transition mt-2">
+                        Simpan Perubahan Profil
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- NEW: Avatar Picker & Gallery Upload Modal -->
+        <div id="modal-avatar-picker" class="hidden absolute inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end">
+            <div class="bg-white w-full rounded-t-3xl p-5 space-y-4 slide-up">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Ubah Foto Profil 📸</h3>
+                        <p class="text-[11px] text-slate-500">Unggah foto dari perangkat atau pilih avatar</p>
+                    </div>
+                    <button onclick="closeModal('modal-avatar-picker')" class="p-1.5 bg-slate-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+
+                <!-- Live Preview -->
+                <div class="flex flex-col items-center gap-2">
+                    <div id="avatar-picker-preview" class="w-24 h-24 rounded-full bg-emerald-100 text-[#00AA13] font-extrabold text-2xl flex items-center justify-center border-4 border-emerald-500/20 shadow-md overflow-hidden">
+                        AP
+                    </div>
+                    <label class="cursor-pointer bg-[#00AA13] hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-sm flex items-center gap-2 transition">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>Pilih Foto dari Galeri / HP</span>
+                        <input type="file" id="avatar-file-input" accept="image/*" onchange="WIN_20261203_10_02_49_Pro(event)" class="hidden">
+                    </label>
+                </div>
+
+                <!-- Preset Illustrated Avatars -->
+                <div>
+                    <p class="text-[11px] font-bold text-slate-500 mb-2">Atau pilih koleksi avatar instan:</p>
+                    <div class="grid grid-cols-5 gap-2.5">
+                        <button onclick="selectPresetAvatar('👨‍💼', 'from-emerald-500 to-teal-600')" class="h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-2xl flex items-center justify-center shadow-xs hover:scale-105 transition">👨‍💼</button>
+                        <button onclick="selectPresetAvatar('👩‍💼', 'from-rose-500 to-pink-600')" class="h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-2xl flex items-center justify-center shadow-xs hover:scale-105 transition">👩‍💼</button>
+                        <button onclick="selectPresetAvatar('🧑‍🚀', 'from-sky-500 to-indigo-600')" class="h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-2xl flex items-center justify-center shadow-xs hover:scale-105 transition">🧑‍🚀</button>
+                        <button onclick="selectPresetAvatar('🦸‍♂️', 'from-amber-500 to-orange-600')" class="h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-2xl flex items-center justify-center shadow-xs hover:scale-105 transition">🦸‍♂️</button>
+                        <button onclick="selectPresetAvatar('🐱', 'from-purple-500 to-violet-600')" class="h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 text-2xl flex items-center justify-center shadow-xs hover:scale-105 transition">🐱</button>
+                    </div>
+                </div>
+
+                <button onclick="resetAvatarToDefault()" class="w-full py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition">
+                    Hapus Foto (Gunakan Inisial Nama)
+                </button>
+            </div>
+        </div>
+
+        <!-- NEW: Direct Balance Editor Modal (Atur Nominal Saldo Bebas) -->
+        <div id="modal-edit-balance" class="hidden absolute inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end">
+            <div class="bg-white w-full rounded-t-3xl p-5 space-y-4 slide-up">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Atur Nominal Saldo DompetKita 💳</h3>
+                        <p class="text-[11px] text-slate-500">Ubah jumlah saldo secara langsung sesuai kebutuhan</p>
+                    </div>
+                    <button onclick="closeModal('modal-edit-balance')" class="p-1.5 bg-slate-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+
+                <form onsubmit="submitCustomBalance(event)" class="space-y-3.5">
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Masukkan Nominal Saldo Baru (Rp)</label>
+                        <div class="flex items-center gap-2">
+                            <span class="text-base font-extrabold text-slate-500">Rp</span>
+                            <input id="custom-balance-input" type="number" min="0" max="100000000" step="500" required placeholder="Contoh: 1500000" class="w-full bg-transparent text-xl font-extrabold text-slate-900 focus:outline-none">
+                        </div>
+                        <p id="custom-balance-preview" class="text-[11px] font-bold text-[#00AA13] mt-1">Preview: Rp 250.000</p>
+                    </div>
+
+                    <!-- Quick Preset Large Nominals -->
+                    <div>
+                        <p class="text-[11px] font-bold text-slate-500 mb-2">Atau pilih nominal cepat:</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="setBalancePresetInput(250000)" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-[#00AA13] text-xs font-extrabold transition">Rp 250.000</button>
+                            <button type="button" onclick="setBalancePresetInput(750000)" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-[#00AA13] text-xs font-extrabold transition">Rp 750.000</button>
+                            <button type="button" onclick="setBalancePresetInput(1500000)" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-[#00AA13] text-xs font-extrabold transition">Rp 1.500.000</button>
+                            <button type="button" onclick="setBalancePresetInput(3000000)" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-[#00AA13] text-xs font-extrabold transition">Rp 3.000.000</button>
+                            <button type="button" onclick="setBalancePresetInput(5000000)" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-[#00AA13] text-xs font-extrabold transition">Rp 5.000.000</button>
+                            <button type="button" onclick="setBalancePresetInput(10000000)" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-[#00AA13] text-xs font-extrabold transition">Rp 10.000.000</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-[#00AA13] hover:bg-emerald-700 text-white font-extrabold text-xs py-3.5 rounded-2xl shadow-lg transition">
+                        Terapkan Saldo Baru
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- NEW: Security PIN Modal -->
+        <div id="modal-pin-security" class="hidden absolute inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-end">
+            <div class="bg-white w-full rounded-t-3xl p-5 space-y-4 slide-up">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Atur PIN DompetKita 🔐</h3>
+                        <p class="text-[11px] text-slate-500">Masukkan 6 digit angka keamanan transaksi</p>
+                    </div>
+                    <button onclick="closeModal('modal-pin-security')" class="p-1.5 bg-slate-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <form onsubmit="saveSecurityPin(event)" class="space-y-3">
+                    <input id="security-pin-input" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="••••••" class="w-full text-center tracking-[0.6em] text-xl font-extrabold bg-slate-50 border border-slate-200 rounded-2xl py-3 focus:outline-none focus:border-[#00AA13]">
+                    <button type="submit" class="w-full bg-[#00AA13] hover:bg-emerald-700 text-white font-extrabold text-xs py-3.5 rounded-2xl transition">
+                        Simpan PIN 6 Digit
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Rating Modal after Ride/Order Completes -->
+        <div id="modal-rating" class="hidden absolute inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-5">
+            <div class="bg-white w-full rounded-3xl p-5 text-center space-y-4 fade-in">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-[#00AA13] mx-auto flex items-center justify-center">
+                    <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Perjalanan Selesai!</h3>
+                    <p id="rating-driver-subtitle" class="text-xs text-slate-500 mt-0.5">Bagaimana pelayanan driver Budi Santoso?</p>
+                </div>
+
+                <!-- Stars -->
+                <div class="flex justify-center gap-2" id="rating-stars-row">
+                    <button onclick="selectRatingStar(1)" class="star-btn text-amber-400"><i data-lucide="star" class="w-8 h-8 fill-amber-400"></i></button>
+                    <button onclick="selectRatingStar(2)" class="star-btn text-amber-400"><i data-lucide="star" class="w-8 h-8 fill-amber-400"></i></button>
+                    <button onclick="selectRatingStar(3)" class="star-btn text-amber-400"><i data-lucide="star" class="w-8 h-8 fill-amber-400"></i></button>
+                    <button onclick="selectRatingStar(4)" class="star-btn text-amber-400"><i data-lucide="star" class="w-8 h-8 fill-amber-400"></i></button>
+                    <button onclick="selectRatingStar(5)" class="star-btn text-amber-400"><i data-lucide="star" class="w-8 h-8 fill-amber-400"></i></button>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-1.5">
+                    <span class="text-[10px] bg-emerald-50 text-[#00AA13] font-bold px-2.5 py-1 rounded-full">Ramah & Sopan</span>
+                    <span class="text-[10px] bg-emerald-50 text-[#00AA13] font-bold px-2.5 py-1 rounded-full">Berkendara Aman</span>
+                    <span class="text-[10px] bg-emerald-50 text-[#00AA13] font-bold px-2.5 py-1 rounded-full">Tepat Waktu</span>
+                </div>
+
+                <button onclick="submitDriverRating()" class="w-full bg-[#00AA13] hover:bg-emerald-700 text-white font-extrabold text-xs py-3 rounded-2xl transition">
+                    Kirim Penilaian (+50 Poin)
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= APPLICATION LOGIC ================= -->
+    <script>
+        // --- CURRENCY FORMATTER & CATALOG DATA ---
+        function formatRp(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        const driversPool = [
+            { name: 'Budi Santoso', initials: 'BS', bike: 'Honda Vario 160', car: 'Toyota Avanza Veloz', plate: 'P 4821 XY' },
+            { name: 'Hendra Wijaya', initials: 'HW', bike: 'Yamaha NMAX 155', car: 'Honda Mobilio RS', plate: 'P 1904 AB' },
+            { name: 'Slamet Riyadi', initials: 'SR', bike: 'Honda PCX 160', car: 'Daihatsu Xenia', plate: 'P 6732 KL' },
+            { name: 'Agus Setiawan', initials: 'AS', bike: 'Honda Beat Street', car: 'Mitsubishi Xpander', plate: 'P 3190 MN' }
+        ];
+
+        const foodCatalog = [
+            { id: 'F1', name: 'Ayam Geprek Sambal Matah', resto: 'Geprek Juara Situbondo', category: 'Ayam & Nasi', price: 18000, rating: '4.9', emoji: '🍗', bg: 'bg-rose-50' },
+            { id: 'F2', name: 'Bakso Urat Mercon Komplit', resto: 'Bakso Cak Man', category: 'Bakso & Mie', price: 20000, rating: '4.8', emoji: '🍜', bg: 'bg-amber-50' },
+            { id: 'F3', name: 'Es Kopi Susu Gula Aren', resto: 'Kopi Kenangan Kita', category: 'Minuman & Kopi', price: 16000, rating: '4.9', emoji: '🧋', bg: 'bg-orange-50' },
+            { id: 'F4', name: 'Nasi Goreng Spesial Seafood', resto: 'Warung Malam Pak De', category: 'Ayam & Nasi', price: 22000, rating: '4.7', emoji: '🍛', bg: 'bg-emerald-50' },
+            { id: 'F5', name: 'Mie Ayam Pangsit Ceker', resto: 'Mie Ayam Wonogiri', category: 'Bakso & Mie', price: 15000, rating: '4.8', emoji: '🍝', bg: 'bg-yellow-50' },
+            { id: 'F6', name: 'Pisang Coklat Keju Lumer', resto: 'Cemilan Hits Kota', category: 'Cemilan', price: 14000, rating: '4.8', emoji: '🍌', bg: 'bg-purple-50' }
+        ];
+
+        const martCatalog = [
+            { id: 'M1', name: 'Beras Premium Pandan Wangi', unit: 'Kemasan 5 kg', price: 72000, emoji: '🌾' },
+            { id: 'M2', name: 'Minyak Goreng Kelapa Sawit', unit: 'Pouch 2 Liter', price: 36000, emoji: '🫗' },
+            { id: 'M3', name: 'Telur Ayam Negeri Segar', unit: '1 Pack (10 Butir)', price: 24000, emoji: '🥚' },
+            { id: 'M4', name: 'Susu UHT Full Cream', unit: 'Kotak 1 Liter', price: 19500, emoji: '🥛' },
+            { id: 'M5', name: 'Air Mineral Galon / Dus', unit: '1 Dus (24 Botol)', price: 32000, emoji: '💧' },
+            { id: 'M6', name: 'Roti Tawar Gandum Lembut', unit: '1 Bungkus', price: 15000, emoji: '🍞' }
+        ];
+
+        const billProducts = {
+            pulsa: [
+                { name: 'Pulsa Rp 15.000', desc: 'Masa aktif +20 hari', price: 16500 },
+                { name: 'Pulsa Rp 25.000', desc: 'Masa aktif +30 hari', price: 26500 },
+                { name: 'Pulsa Rp 50.000', desc: 'Masa aktif +45 hari', price: 51000 },
+                { name: 'Pulsa Rp 100.000', desc: 'Masa aktif +60 hari', price: 100500 }
+            ],
+            data: [
+                { name: 'Combo Sakti 12 GB', desc: 'Kuota utama 30 hari', price: 38000 },
+                { name: 'Freedom Internet 25 GB', desc: 'Full 24 jam 30 hari', price: 65000 },
+                { name: 'Super Seru 50 GB', desc: 'Bebas akses semua app', price: 98000 },
+                { name: 'Kuota Harian 5 GB', desc: 'Berlaku 7 hari', price: 18000 }
+            ],
+            pln: [
+                { name: 'Token PLN Rp 20.000', desc: 'Estimasi 13.2 kWh', price: 22500 },
+                { name: 'Token PLN Rp 50.000', desc: 'Estimasi 33.4 kWh', price: 52500 },
+                { name: 'Token PLN Rp 100.000', desc: 'Estimasi 66.8 kWh', price: 102500 },
+                { name: 'Token PLN Rp 200.000', desc: 'Estimasi 133.6 kWh', price: 202500 }
+            ]
+        };
+
+        // --- GLOBAL RUNTIME STATE ---
+        let currentRideMode = 'ride';
+        let selectedRideTierMultiplier = 1;
+        let selectedRideTierName = 'Hemat';
+        let appliedRideDiscount = 0;
+        let activeRideData = null;
+        let rideInterval = null;
+        let selectedRating = 5;
+        let foodCart = {};
+        let martCart = {};
+        let currentCheckoutContext = 'food';
+        let activeChatId = null;
+
+        // --- INITIAL STATE & MOCK DATA ---
+        const defaultState = {
+            user: {
+                name: 'Andi Pratama',
+                phone: '+62 812-3456-7890',
+                email: 'andi.pratama@gonusantara.id',
+                avatarType: 'initials', // 'initials' | 'image' | 'preset'
+                avatarImage: '',
+                avatarEmoji: '',
+                avatarGradient: 'from-emerald-500 to-teal-600',
+                homeAddress: 'Jl. Pemuda No. 45, Situbondo',
+                officeAddress: 'Jl. PB Sudirman No. 12, Patokan',
+                pin: '123456',
+                notifications: true
+            },
+            location: 'Jl. Pemuda No. 45, Situbondo',
+            balance: 250000,
+            points: 1250,
+            totalTrips: 24,
+            transactions: [
+                { id: 'TRX-101', title: 'Top Up DompetKita', amount: 250000, type: 'in', date: 'Hari ini, 08:30' },
+                { id: 'TRX-100', title: 'Kuliner - Ayam Geprek Juara', amount: -34000, type: 'out', date: 'Kemarin, 19:15' }
+            ],
+            vouchers: [
+                { id: 'V1', code: 'HEMATJALAN', title: 'Diskon 50% OjekMotor & OjekMobil', desc: 'Potongan hingga Rp 10.000 untuk semua tujuan', discount: 10000, service: 'ride', claimed: true },
+                { id: 'V2', code: 'MAKANENAK', title: 'Potongan Kuliner Rp 12.000', desc: 'Minimal belanja Rp 30.000 di semua resto', discount: 12000, service: 'food', claimed: true },
+                { id: 'V3', code: 'BELANJAHEMAT', title: 'Diskon Belanja Harian Rp 8.000', desc: 'Berlaku untuk produk kebutuhan rumah', discount: 8000, service: 'mart', claimed: false },
+                { id: 'V4', code: 'KIRIMCEPAT', title: 'Gratis Ongkir KirimPaket', desc: 'Potongan Rp 5.000 pengiriman dalam kota', discount: 5000, service: 'send', claimed: false }
+            ],
+            activeOrders: [],
+            pastOrders: [
+                { id: 'ORD-8821', type: 'OjekMotor', title: 'Alun-Alun Situbondo', fare: 10000, status: 'Selesai', date: '2 Des 2026', driver: 'Slamet Riyadi' },
+                { id: 'ORD-8809', type: 'Kuliner', title: 'Ayam Geprek Sambal Matah (2 item)', fare: 34000, status: 'Selesai', date: '1 Des 2026', driver: 'Hendra Wijaya' }
+            ],
+            chats: [
+                {
+                    id: 'CHAT-CS',
+                    name: 'Asisten GoNusantara',
+                    plate: 'Layanan Pelanggan 24/7',
+                    avatar: 'CS',
+                    unread: false,
+                    messages: [
+                        { sender: 'driver', text: 'Halo! Selamat datang di GoNusantara. Ada yang bisa kami bantu hari ini?', time: '09:00' }
+                    ]
+                }
+            ]
+        };
+
+        let appState = JSON.parse(localStorage.getItem('gonusantara_state')) || JSON.parse(JSON.stringify(defaultState));
+        // Ensure user object exists for backward compatibility with older localStorage
+        if (!appState.user) {
+            appState.user = JSON.parse(JSON.stringify(defaultState.user));
+        }
+
+        function saveState() {
+            localStorage.setItem('gonusantara_state', JSON.stringify(appState));
+            updateGlobalUI();
+        }
+        function getUserInitials(name) {
+            const parts = (name || 'User').trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+
+        function renderAvatarHtml(user, textSizeClass = 'text-xs') {
+            if (user.avatarType === 'image' && user.avatarImage) {
+                return `<img src="${user.avatarImage}" alt="Foto Profil" class="w-full h-full object-cover">`;
+            }
+            if (user.avatarType === 'preset' && user.avatarEmoji) {
+                return `<div class="w-full h-full bg-gradient-to-br ${user.avatarGradient} flex items-center justify-center ${textSizeClass === 'text-2xl' ? 'text-4xl' : 'text-lg'}">${user.avatarEmoji}</div>`;
+            }
+            return `<span>${getUserInitials(user.name)}</span>`;
+        }
+
+        function updateGlobalUI() {
+            const u = appState.user;
+            const firstName = u.name.trim().split(/\s+/)[0] || 'Pengguna';
+
+            // Header & Account Profile Sync
+            document.getElementById('header-user-greeting').textContent = firstName;
+            document.getElementById('header-profile-avatar-btn').innerHTML = renderAvatarHtml(u, 'text-xs');
+            document.getElementById('account-profile-avatar').innerHTML = renderAvatarHtml(u, 'text-2xl');
+            document.getElementById('account-profile-name').textContent = u.name;
+            document.getElementById('account-profile-phone').textContent = u.phone;
+            document.getElementById('account-profile-email').textContent = u.email;
+            document.getElementById('account-wallet-balance').textContent = formatRp(appState.balance);
+            document.getElementById('toggle-notifications').checked = u.notifications !== false;
+
+            // Addresses & Inputs Sync
+            document.getElementById('current-location-text').textContent = appState.location;
+            document.getElementById('food-delivery-addr').textContent = appState.location;
+            document.getElementById('ride-pickup-input').value = appState.location;
+            document.getElementById('send-pickup-addr').value = appState.location;
+            document.getElementById('send-sender-name').value = u.name;
+
+            // Wallet & Stats Sync
+            document.getElementById('wallet-balance-display').textContent = formatRp(appState.balance);
+            document.getElementById('user-points').textContent = appState.points.toLocaleString('id-ID');
+            document.getElementById('stat-account-points').textContent = appState.points.toLocaleString('id-ID');
+            document.getElementById('stat-total-trips').textContent = appState.totalTrips;
+
+            const claimedCount = appState.vouchers.filter(v => v.claimed).length;
+            document.getElementById('promo-badge-count').textContent = claimedCount;
+            document.getElementById('stat-account-vouchers').textContent = claimedCount;
+
+            // Active order banner on home
+            const activeBanner = document.getElementById('home-active-order-banner');
+            const navDot = document.getElementById('nav-orders-dot');
+            if (appState.activeOrders.length > 0) {
+                activeBanner.classList.remove('hidden');
+                navDot.classList.remove('hidden');
+                const latest = appState.activeOrders[0];
+                document.getElementById('home-active-title').textContent = `${latest.type}: ${latest.title}`;
+                document.getElementById('home-active-subtitle').textContent = `${latest.status} • Klik untuk pantau`;
+            } else {
+                activeBanner.classList.add('hidden');
+                navDot.classList.add('hidden');
+            }
+        }
+
+        // --- LOCATION PICKER ---
+        function openLocationModal() {
+            const u = appState.user;
+            const list = document.getElementById('saved-locations-list');
+            list.innerHTML = `
+                <button onclick="setUserLocation('${u.homeAddress.replace(/'/g, "\\'")}')" class="w-full p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 text-left flex items-center gap-3 transition">
+                    <i data-lucide="home" class="w-4 h-4 text-[#00AA13] shrink-0"></i>
+                    <div class="min-w-0 flex-1"><p class="text-xs font-bold">Rumah (Utama)</p><p class="text-[10px] text-slate-500 truncate">${u.homeAddress}</p></div>
+                </button>
+                <button onclick="setUserLocation('${u.officeAddress.replace(/'/g, "\\'")}')" class="w-full p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 text-left flex items-center gap-3 transition">
+                    <i data-lucide="briefcase" class="w-4 h-4 text-sky-600 shrink-0"></i>
+                    <div class="min-w-0 flex-1"><p class="text-xs font-bold">Kantor / Kampus</p><p class="text-[10px] text-slate-500 truncate">${u.officeAddress}</p></div>
+                </button>
+                <button onclick="setUserLocation('Alun-Alun Situbondo, Patokan')" class="w-full p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 text-left flex items-center gap-3 transition">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                    <div class="min-w-0 flex-1"><p class="text-xs font-bold">Alun-Alun Situbondo</p><p class="text-[10px] text-slate-500 truncate">Jl. PB Sudirman, Patokan</p></div>
+                </button>
+            `;
+            document.getElementById('modal-location').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function setUserLocation(newLoc) {
+            appState.location = newLoc;
+            saveState();
+            closeModal('modal-location');
+            showToast(`Lokasi diubah ke ${newLoc}`);
+        }
+
+        // --- PROFILE & BALANCE MANAGEMENT FEATURES ---
+        function openEditProfileModal() {
+            const u = appState.user;
+            document.getElementById('edit-profile-name').value = u.name;
+            document.getElementById('edit-profile-phone').value = u.phone;
+            document.getElementById('edit-profile-email').value = u.email;
+            document.getElementById('edit-profile-home-addr').value = u.homeAddress;
+            document.getElementById('edit-profile-office-addr').value = u.officeAddress;
+            document.getElementById('modal-edit-profile').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function saveEditedProfile(e) {
+            e.preventDefault();
+            const name = document.getElementById('edit-profile-name').value.trim();
+            const phoneRaw = document.getElementById('edit-profile-phone').value.trim();
+            const email = document.getElementById('edit-profile-email').value.trim();
+            const homeAddr = document.getElementById('edit-profile-home-addr').value.trim();
+            const officeAddr = document.getElementById('edit-profile-office-addr').value.trim();
+
+            // Validate Indonesian phone number format (08xx or +628xx / 628xx)
+            const cleanedPhone = phoneRaw.replace(/[\s-]/g, '');
+            if (!/^(\+62|62|0)8[1-9][0-9]{6,11}$/.test(cleanedPhone)) {
+                showToast('Format nomor HP tidak valid! Gunakan 08xxx atau +628xxx', 'error');
+                return;
+            }
+
+            const prevHome = appState.user.homeAddress;
+            appState.user.name = name;
+            appState.user.phone = phoneRaw;
+            appState.user.email = email;
+            appState.user.homeAddress = homeAddr;
+            appState.user.officeAddress = officeAddr;
+
+            if (appState.location === prevHome) {
+                appState.location = homeAddr;
+            }
+
+            saveState();
+            closeModal('modal-edit-profile');
+            showToast('Profil & alamat berhasil diperbarui!');
+        }
+
+        function openAvatarPickerModal() {
+            document.getElementById('avatar-picker-preview').innerHTML = renderAvatarHtml(appState.user, 'text-2xl');
+            document.getElementById('modal-avatar-picker').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function handleAvatarFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('Harap pilih file gambar (JPG, PNG, WEBP)!', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Resize image via canvas to keep localStorage lightweight & fast
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 240;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h) {
+                        if (w > maxSize) { h *= maxSize / w; w = maxSize; }
+                    } else {
+                        if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    appState.user.avatarType = 'image';
+                    appState.user.avatarImage = canvas.toDataURL('image/jpeg', 0.82);
+                    saveState();
+                    document.getElementById('avatar-picker-preview').innerHTML = renderAvatarHtml(appState.user, 'text-2xl');
+                    closeModal('modal-avatar-picker');
+                    showToast('Foto profil dari galeri berhasil dipasang!');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function selectPresetAvatar(emoji, gradient) {
+            appState.user.avatarType = 'preset';
+            appState.user.avatarEmoji = emoji;
+            appState.user.avatarGradient = gradient;
+            appState.user.avatarImage = '';
+            saveState();
+            closeModal('modal-avatar-picker');
+            showToast('Avatar profil berhasil diperbarui!');
+        }
+
+        function resetAvatarToDefault() {
+            appState.user.avatarType = 'initials';
+            appState.user.avatarImage = '';
+            appState.user.avatarEmoji = '';
+            saveState();
+            closeModal('modal-avatar-picker');
+            showToast('Foto profil dikembalikan ke inisial nama', 'info');
+        }
+
+        // Direct Balance Editor (Atur Nominal Saldo)
+        function openEditBalanceModal() {
+            const input = document.getElementById('custom-balance-input');
+            input.value = appState.balance;
+            document.getElementById('custom-balance-preview').textContent = `Preview: ${formatRp(appState.balance)}`;
+            input.oninput = () => {
+                const val = Math.max(0, parseInt(input.value) || 0);
+                document.getElementById('custom-balance-preview').textContent = `Preview: ${formatRp(val)}`;
+            };
+            document.getElementById('modal-edit-balance').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function setBalancePresetInput(amount) {
+            const input = document.getElementById('custom-balance-input');
+            input.value = amount;
+            document.getElementById('custom-balance-preview').textContent = `Preview: ${formatRp(amount)}`;
+        }
+
+        function submitCustomBalance(e) {
+            e.preventDefault();
+            const newBalance = Math.max(0, parseInt(document.getElementById('custom-balance-input').value) || 0);
+            const diff = newBalance - appState.balance;
+            appState.balance = newBalance;
+
+            if (diff !== 0) {
+                appState.transactions.unshift({
+                    id: 'ADJ-' + Math.floor(100 + Math.random() * 900),
+                    title: 'Penyesuaian Saldo Manual',
+                    amount: diff,
+                    type: diff > 0 ? 'in' : 'out',
+                    date: 'Baru saja'
+                });
+            }
+
+            saveState();
+            closeModal('modal-edit-balance');
+            showToast(`Saldo DompetKita diatur menjadi ${formatRp(newBalance)}!`);
+        }
+
+        function openPinSecurityModal() {
+            document.getElementById('security-pin-input').value = appState.user.pin || '';
+            document.getElementById('modal-pin-security').classList.remove('hidden');
+        }
+
+        function saveSecurityPin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('security-pin-input').value.trim();
+            if (!/^\d{6}$/.test(pin)) {
+                showToast('PIN harus terdiri dari 6 digit angka!', 'error');
+                return;
+            }
+            appState.user.pin = pin;
+            saveState();
+            closeModal('modal-pin-security');
+            showToast('PIN keamanan 6 digit berhasil diperbarui!');
+        }
+
+        function toggleNotifSetting() {
+            appState.user.notifications = document.getElementById('toggle-notifications').checked;
+            saveState();
+            showToast(appState.user.notifications ? 'Notifikasi diaktifkan' : 'Notifikasi dinonaktifkan', 'info');
+        }
+
+        // --- TOAST NOTIFICATION ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-slate-900 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-300',
+                info: 'bg-sky-700 text-white border-sky-300'
+            };
+            const icons = {
+                success: 'check-circle',
+                error: 'alert-circle',
+                info: 'info'
+            };
+
+            toast.className = `${colors[type]} border-l-4 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-bold fade-in pointer-events-auto`;
+            toast.innerHTML = `<i data-lucide="${icons[type]}" class="w-4 h-4 shrink-0"></i><span class="flex-1">${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        // --- NAVIGATION & GLOBAL UI SYNC ---
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.remove('text-slate-400');
+                    btn.classList.add('text-[#00AA13]');
+                } else {
+                    btn.classList.add('text-slate-400');
+                    btn.classList.remove('text-[#00AA13]');
+                }
+            });
+
+            if (tabName === 'promo') renderPromos();
+            if (tabName === 'orders') renderOrdersTab();
+            if (tabName === 'chat') {
+                closeChatRoom();
+                renderChatThreads();
+            }
+            lucide.createIcons();
+        }
+
+        // --- WALLET: TOP UP, QRIS, HISTORY ---
+        function openTopUpModal() {
+            document.getElementById('modal-topup').classList.remove('hidden');
+        }
+
+        function processTopUp(amount) {
+            appState.balance += amount;
+            appState.transactions.unshift({
+                id: 'TRX-' + Math.floor(100 + Math.random() * 900),
+                title: 'Top Up DompetKita Instan',
+                amount: amount,
+                type: 'in',
+                date: 'Baru saja'
+            });
+            saveState();
+            closeModal('modal-topup');
+            showToast(`Top Up ${formatRp(amount)} berhasil masuk!`);
+        }
+
+        function openQrisModal() {
+            document.getElementById('modal-qris').classList.remove('hidden');
+        }
+
+        function simulateQrisPayment(merchant, amount) {
+            if (appState.balance < amount) {
+                showToast('Saldo DompetKita tidak mencukupi!', 'error');
+                return;
+            }
+            appState.balance -= amount;
+            appState.points += 25;
+            appState.transactions.unshift({
+                id: 'QR-' + Math.floor(100 + Math.random() * 900),
+                title: `Bayar QRIS - ${merchant}`,
+                amount: -amount,
+                type: 'out',
+                date: 'Baru saja'
+            });
+            saveState();
+            closeModal('modal-qris');
+            showToast(`Pembayaran QRIS ${formatRp(amount)} ke ${merchant} berhasil!`);
+        }
+
+        function openWalletHistoryModal() {
+            const list = document.getElementById('wallet-transactions-list');
+            list.innerHTML = appState.transactions.map(t => `
+                <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl ${t.type === 'in' ? 'bg-emerald-100 text-[#00AA13]' : 'bg-rose-100 text-rose-600'} flex items-center justify-center">
+                            <i data-lucide="${t.type === 'in' ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">${t.title}</p>
+                            <p class="text-[10px] text-slate-400">${t.date}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-extrabold ${t.type === 'in' ? 'text-[#00AA13]' : 'text-slate-800'}">
+                        ${t.type === 'in' ? '+' : ''}${formatRp(t.amount)}
+                    </span>
+                </div>
+            `).join('');
+            document.getElementById('modal-wallet-history').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // --- OPEN & CLOSE MAIN SERVICES ---
+        function openService(service) {
+            if (service === 'ride' || service === 'car') {
+                setupRideService(service);
+                document.getElementById('modal-ride').classList.remove('hidden');
+            } else if (service === 'food') {
+                renderFoodCatalog();
+                document.getElementById('modal-food').classList.remove('hidden');
+            } else if (service === 'send') {
+                document.getElementById('modal-send').classList.remove('hidden');
+            } else if (service === 'mart') {
+                renderMartCatalog();
+                document.getElementById('modal-mart').classList.remove('hidden');
+            } else if (service === 'bills') {
+                switchBillTab('pulsa');
+                document.getElementById('modal-bills').classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function closeService(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function quickRideTo(destination) {
+            openService('ride');
+            const select = document.getElementById('ride-dest-select');
+            for (let i = 0; i < select.options.length; i++) {
+                if (select.options[i].value === destination) {
+                    select.selectedIndex = i;
+                    break;
+                }
+            }
+            recalculateRideFare();
+        }
+
+        // --- 1. RIDE & CAR BOOKING + LIVE MAP SIMULATION ---
+        function setupRideService(mode) {
+            currentRideMode = mode;
+            appliedRideDiscount = 0;
+            document.getElementById('ride-promo-label').textContent = '🎟️ Pakai Promo';
+
+            const titleEl = document.getElementById('ride-service-title');
+            const subEl = document.getElementById('ride-service-subtitle');
+            const tiersContainer = document.getElementById('ride-tiers-container');
+
+            if (mode === 'ride') {
+                titleEl.textContent = 'OjekMotor 🛵';
+                subEl.textContent = 'Cepat, gesit & hemat menembus jalanan';
+                document.getElementById('map-driver-emoji').textContent = '🛵';
+                tiersContainer.innerHTML = `
+                    <button onclick="selectRideTier(1, 'Hemat', this)" class="ride-tier-btn border-2 border-[#00AA13] bg-emerald-50 rounded-2xl p-2.5 text-left transition">
+                        <p class="text-xs font-extrabold text-slate-900">Hemat</p>
+                        <p class="text-[10px] text-slate-500">1 Penumpang</p>
+                        <p id="tier-price-1" class="text-xs font-extrabold text-[#00AA13] mt-1">Rp 10.000</p>
+                    </button>
+                    <button onclick="selectRideTier(1.25, 'Comfort', this)" class="ride-tier-btn border-2 border-slate-100 bg-white rounded-2xl p-2.5 text-left transition">
+                        <p class="text-xs font-extrabold text-slate-900">Comfort</p>
+                        <p class="text-[10px] text-slate-500">Motor Maxi</p>
+                        <p id="tier-price-2" class="text-xs font-extrabold text-slate-700 mt-1">Rp 12.500</p>
+                    </button>
+                    <button onclick="selectRideTier(1.4, 'Prioritas', this)" class="ride-tier-btn border-2 border-slate-100 bg-white rounded-2xl p-2.5 text-left transition">
+                        <p class="text-xs font-extrabold text-slate-900">Prioritas</p>
+                        <p class="text-[10px] text-slate-500">Jemput Kilat</p>
+                        <p id="tier-price-3" class="text-xs font-extrabold text-slate-700 mt-1">Rp 14.000</p>
+                    </button>
+                `;
+            } else {
+                titleEl.textContent = 'OjekMobil 🚗';
+                subEl.textContent = 'Nyaman ber-AC untuk perjalanan bersama';
+                document.getElementById('map-driver-emoji').textContent = '🚗';
+                tiersContainer.innerHTML = `
+                    <button onclick="selectRideTier(1, 'Reguler', this)" class="ride-tier-btn border-2 border-[#00AA13] bg-emerald-50 rounded-2xl p-2.5 text-left transition">
+                        <p class="text-xs font-extrabold text-slate-900">Reguler</p>
+                        <p class="text-[10px] text-slate-500">Maks 4 Kursi</p>
+                        <p id="tier-price-1" class="text-xs font-extrabold text-[#00AA13] mt-1">Rp 18.000</p>
+                    </button>
+                    <button onclick="selectRideTier(1.35, 'XL 6-Seat', this)" class="ride-tier-btn border-2 border-slate-100 bg-white rounded-2xl p-2.5 text-left transition">
+                        <p class="text-xs font-extrabold text-slate-900">XL 6-Seat</p>
+                        <p class="text-[10px] text-slate-500">Keluarga Besar</p>
+                        <p id="tier-price-2" class="text-xs font-extrabold text-slate-700 mt-1">Rp 24.000</p>
+                    </button>
+                    <button onclick="selectRideTier(1.6, 'Luxe', this)" class="ride-tier-btn border-2 border-slate-100 bg-white rounded-2xl p-2.5 text-left transition">
+                        <p class="text-xs font-extrabold text-slate-900">Luxe</p>
+                        <p class="text-[10px] text-slate-500">Sedan / SUV</p>
+                        <p id="tier-price-3" class="text-xs font-extrabold text-slate-700 mt-1">Rp 29.000</p>
+                    </button>
+                `;
+            }
+
+            selectedRideTierMultiplier = 1;
+            selectedRideTierName = mode === 'ride' ? 'Hemat' : 'Reguler';
+            recalculateRideFare();
+        }
+
+        function selectRideTier(mult, name, btnEl) {
+            selectedRideTierMultiplier = mult;
+            selectedRideTierName = name;
+            document.querySelectorAll('.ride-tier-btn').forEach(b => {
+                b.classList.remove('border-[#00AA13]', 'bg-emerald-50');
+                b.classList.add('border-slate-100', 'bg-white');
+            });
+            btnEl.classList.remove('border-slate-100', 'bg-white');
+            btnEl.classList.add('border-[#00AA13]', 'bg-emerald-50');
+            recalculateRideFare();
+        }
+
+        function getBaseRideFare() {
+            const select = document.getElementById('ride-dest-select');
+            const km = parseFloat(select.options[select.selectedIndex].dataset.km || 2.5);
+            document.getElementById('ride-eta-badge').textContent = `Estimasi ${Math.ceil(km * 2.5 + 3)} mnt`;
+            const baseRate = currentRideMode === 'ride' ? 3500 : 6500;
+            const minFare = currentRideMode === 'ride' ? 10000 : 18000;
+            return Math.max(minFare, Math.round((km * baseRate) / 500) * 500);
+        }
+
+        function recalculateRideFare() {
+            const base = getBaseRideFare();
+            const p1 = base;
+            const p2 = Math.round((base * (currentRideMode === 'ride' ? 1.25 : 1.35)) / 500) * 500;
+            const p3 = Math.round((base * (currentRideMode === 'ride' ? 1.4 : 1.6)) / 500) * 500;
+
+            if (document.getElementById('tier-price-1')) {
+                document.getElementById('tier-price-1').textContent = formatRp(p1);
+                document.getElementById('tier-price-2').textContent = formatRp(p2);
+                document.getElementById('tier-price-3').textContent = formatRp(p3);
+            }
+
+            const chosenRaw = Math.round((base * selectedRideTierMultiplier) / 500) * 500;
+            const finalFare = Math.max(2000, chosenRaw - appliedRideDiscount);
+            document.getElementById('ride-final-price').textContent = formatRp(finalFare);
+            return finalFare;
+        }
+
+        function applyBestRidePromo() {
+            const rideVoucher = appState.vouchers.find(v => v.service === 'ride' && v.claimed);
+            if (!rideVoucher) {
+                showToast('Klaim voucher Ojek di tab Promo terlebih dahulu!', 'info');
+                return;
+            }
+            if (appliedRideDiscount > 0) {
+                appliedRideDiscount = 0;
+                document.getElementById('ride-promo-label').textContent = '🎟️ Pakai Promo';
+                showToast('Promo dilepas', 'info');
+            } else {
+                appliedRideDiscount = rideVoucher.discount;
+                document.getElementById('ride-promo-label').textContent = `✅ -${formatRp(appliedRideDiscount)}`;
+                showToast(`Kode ${rideVoucher.code} diterapkan!`);
+            }
+            recalculateRideFare();
+        }
+
+        function startRideOrder() {
+            if (activeRideData) {
+                showToast('Kamu masih memiliki perjalanan yang sedang berlangsung!', 'error');
+                return;
+            }
+
+            const fare = recalculateRideFare();
+            const payMethod = document.getElementById('ride-payment-method').value;
+            const dest = document.getElementById('ride-dest-select').value;
+
+            if (payMethod === 'wallet' && appState.balance < fare) {
+                showToast('Saldo DompetKita tidak cukup! Silakan Top Up atau pilih Tunai.', 'error');
+                return;
+            }
+
+            if (payMethod === 'wallet') {
+                appState.balance -= fare;
+                appState.transactions.unshift({
+                    id: 'RIDE-' + Math.floor(100 + Math.random() * 900),
+                    title: `${currentRideMode === 'ride' ? 'OjekMotor' : 'OjekMobil'} ke ${dest}`,
+                    amount: -fare,
+                    type: 'out',
+                    date: 'Baru saja'
+                });
+            }
+
+            const driver = driversPool[Math.floor(Math.random() * driversPool.length)];
+            const serviceLabel = currentRideMode === 'ride' ? `OjekMotor (${selectedRideTierName})` : `OjekMobil (${selectedRideTierName})`;
+
+            activeRideData = {
+                id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+                type: serviceLabel,
+                title: dest,
+                fare: fare,
+                driver: driver,
+                progress: 0
+            };
+
+            // Add to activeOrders
+            appState.activeOrders.unshift({
+                id: activeRideData.id,
+                type: serviceLabel,
+                title: `Menuju ${dest}`,
+                fare: fare,
+                status: 'Driver menuju lokasi jemput',
+                driver: driver.name
+            });
+
+            // Create chat thread with this driver
+            const firstName = appState.user.name.trim().split(/\s+/)[0] || 'Kak';
+            appState.chats.unshift({
+                id: 'CHAT-' + activeRideData.id,
+                name: driver.name,
+                plate: `${driver.plate} • ${serviceLabel}`,
+                avatar: driver.initials,
+                unread: true,
+                messages: [
+                    { sender: 'driver', text: `Halo Kak ${firstName}! Saya ${driver.name} (${driver.plate}), segera meluncur ke titik jemput ya.`, time: 'Sekarang' }
+                ]
+            });
+            document.getElementById('nav-chat-dot').classList.remove('hidden');
+
+            saveState();
+
+            // Switch UI to Active Ride Panel
+            document.getElementById('ride-booking-panel').classList.add('hidden');
+            document.getElementById('ride-active-panel').classList.remove('hidden');
+            document.getElementById('ride-live-status-pill').classList.remove('hidden');
+            document.getElementById('map-driver-marker').classList.remove('hidden');
+
+            document.getElementById('driver-avatar-initials').textContent = driver.initials;
+            document.getElementById('driver-name-display').textContent = driver.name;
+            document.getElementById('driver-vehicle-display').innerHTML = `${currentRideMode === 'ride' ? driver.bike : driver.car} • <span class="font-bold text-slate-800">${driver.plate}</span>`;
+            document.getElementById('active-ride-dest').textContent = dest;
+            document.getElementById('active-ride-fare').textContent = formatRp(fare);
+
+            showToast(`Driver ${driver.name} ditemukan!`);
+            runRideMapAnimation();
+        }
+
+        // Waypoints along the SVG road path: M 70 220 -> L 130 220 -> L 130 110 -> L 260 110 -> L 260 65
+        const routeWaypoints = [
+            { x: 70, y: 220, status: 'Driver tiba di titik jemput...' },
+            { x: 100, y: 220, status: 'Dalam perjalanan menuju tujuan...' },
+            { x: 130, y: 220, status: 'Melintasi Jl. Pemuda...' },
+            { x: 130, y: 165, status: 'Perjalanan lancar menuju tujuan...' },
+            { x: 130, y: 110, status: 'Berbelok di perempatan utama...' },
+            { x: 195, y: 110, status: 'Sebentar lagi sampai di tujuan...' },
+            { x: 260, y: 110, status: 'Memasuki area tujuan...' },
+            { x: 260, y: 65, status: 'Tiba di lokasi tujuan!' }
+        ];
+
+        function runRideMapAnimation() {
+            let step = 0;
+            const marker = document.getElementById('map-driver-marker');
+            const statusText = document.getElementById('ride-status-text');
+            const progressBar = document.getElementById('ride-progress-bar');
+            const progressPct = document.getElementById('ride-progress-pct');
+
+            clearInterval(rideInterval);
+            rideInterval = setInterval(() => {
+                if (!activeRideData) {
+                    clearInterval(rideInterval);
+                    return;
+                }
+
+                const wp = routeWaypoints[step];
+                marker.setAttribute('transform', `translate(${wp.x}, ${wp.y})`);
+                const pct = Math.round(((step + 1) / routeWaypoints.length) * 100);
+                statusText.textContent = wp.status;
+                progressBar.style.width = `${pct}%`;
+                progressPct.textContent = `${pct}%`;
+
+                if (appState.activeOrders[0]) {
+                    appState.activeOrders[0].status = wp.status;
+                    updateGlobalUI();
+                }
+
+                step++;
+                if (step >= routeWaypoints.length) {
+                    clearInterval(rideInterval);
+                    setTimeout(() => finishRideTrip(), 700);
+                }
+            }, 1500);
+        }
+
+        function completeRideImmediately() {
+            clearInterval(rideInterval);
+            const lastWp = routeWaypoints[routeWaypoints.length - 1];
+            document.getElementById('map-driver-marker').setAttribute('transform', `translate(${lastWp.x}, ${lastWp.y})`);
+            document.getElementById('ride-progress-bar').style.width = '100%';
+            document.getElementById('ride-progress-pct').textContent = '100%';
+            finishRideTrip();
+        }
+
+        function finishRideTrip() {
+            if (!activeRideData) return;
+            const finished = activeRideData;
+
+            // Remove from activeOrders, add to pastOrders
+            appState.activeOrders = appState.activeOrders.filter(o => o.id !== finished.id);
+            appState.pastOrders.unshift({
+                id: finished.id,
+                type: finished.type,
+                title: finished.title,
+                fare: finished.fare,
+                status: 'Selesai',
+                date: 'Hari ini',
+                driver: finished.driver.name
+            });
+            appState.totalTrips += 1;
+            activeRideData = null;
+            saveState();
+
+            // Reset Ride Modal UI
+            document.getElementById('ride-booking-panel').classList.remove('hidden');
+            document.getElementById('ride-active-panel').classList.add('hidden');
+            document.getElementById('ride-live-status-pill').classList.add('hidden');
+            document.getElementById('map-driver-marker').classList.add('hidden');
+            closeService('modal-ride');
+
+            // Show Rating Modal
+            document.getElementById('rating-driver-subtitle').textContent = `Bagaimana perjalananmu bersama ${finished.driver.name}?`;
+            selectRatingStar(5);
+            document.getElementById('modal-rating').classList.remove('hidden');
+        }
+
+        function cancelActiveRide() {
+            if (!activeRideData) return;
+            clearInterval(rideInterval);
+            // Refund if paid via wallet
+            appState.balance += activeRideData.fare;
+            appState.transactions.unshift({
+                id: 'REF-' + Math.floor(100 + Math.random() * 900),
+                title: 'Pengembalian Dana Pembatalan',
+                amount: activeRideData.fare,
+                type: 'in',
+                date: 'Baru saja'
+            });
+            appState.activeOrders = appState.activeOrders.filter(o => o.id !== activeRideData.id);
+            activeRideData = null;
+            saveState();
+
+            document.getElementById('ride-booking-panel').classList.remove('hidden');
+            document.getElementById('ride-active-panel').classList.add('hidden');
+            document.getElementById('ride-live-status-pill').classList.add('hidden');
+            document.getElementById('map-driver-marker').classList.add('hidden');
+            showToast('Pesanan dibatalkan & dana dikembalikan', 'info');
+        }
+
+        function resumeActiveOrder() {
+            if (activeRideData) {
+                document.getElementById('modal-ride').classList.remove('hidden');
+            } else {
+                switchTab('orders');
+            }
+        }
+
+        function selectRatingStar(count) {
+            selectedRating = count;
+            const stars = document.querySelectorAll('.star-btn i');
+            stars.forEach((star, idx) => {
+                if (idx < count) {
+                    star.classList.add('fill-amber-400', 'text-amber-400');
+                    star.classList.remove('text-slate-300');
+                } else {
+                    star.classList.remove('fill-amber-400', 'text-amber-400');
+                    star.classList.add('text-slate-300');
+                }
+            });
+        }
+
+        function submitDriverRating() {
+            appState.points += 50;
+            saveState();
+            closeModal('modal-rating');
+            showToast(`Terima kasih atas bintang ${selectedRating}! +50 Poin Loyalitas`);
+        }
+
+        // --- 2. KULINER (GOFOOD) ---
+        let selectedFoodCategory = 'Semua';
+
+        function renderHomeFoodRecommendations() {
+            const container = document.getElementById('home-food-recommendations');
+            container.innerHTML = foodCatalog.slice(0, 4).map(item => `
+                <div onclick="openService('food')" class="bg-white rounded-2xl p-2.5 border border-slate-100 shadow-sm cursor-pointer hover:shadow-md transition">
+                    <div class="${item.bg} h-24 rounded-xl flex items-center justify-center text-4xl mb-2 relative">
+                        ${item.emoji}
+                        <span class="absolute bottom-1.5 left-1.5 bg-white/90 backdrop-blur-xs text-[10px] font-extrabold px-1.5 py-0.5 rounded-md flex items-center gap-0.5">
+                            ⭐ ${item.rating}
+                        </span>
+                    </div>
+                    <h3 class="text-xs font-extrabold text-slate-800 truncate">${item.name}</h3>
+                    <p class="text-[10px] text-slate-400 truncate">${item.resto}</p>
+                    <p class="text-xs font-extrabold text-[#00AA13] mt-1">${formatRp(item.price)}</p>
+                </div>
+            `).join('');
+        }
+
+        function setFoodCategory(cat) {
+            selectedFoodCategory = cat;
+            document.querySelectorAll('.food-cat-btn').forEach(btn => {
+                if (btn.textContent.trim() === cat) {
+                    btn.classList.remove('bg-slate-100', 'text-slate-600');
+                    btn.classList.add('bg-[#00AA13]', 'text-white');
+                } else {
+                    btn.classList.add('bg-slate-100', 'text-slate-600');
+                    btn.classList.remove('bg-[#00AA13]', 'text-white');
+                }
+            });
+            renderFoodCatalog();
+        }
+
+        function filterFoodMenu() {
+            renderFoodCatalog();
+        }
+
+        function renderFoodCatalog() {
+            const query = document.getElementById('food-search-input').value.toLowerCase();
+            const filtered = foodCatalog.filter(item => {
+                const matchCat = selectedFoodCategory === 'Semua' || item.category === selectedFoodCategory;
+                const matchText = item.name.toLowerCase().includes(query) || item.resto.toLowerCase().includes(query);
+                return matchCat && matchText;
+            });
+
+            const container = document.getElementById('food-catalog-list');
+            container.innerHTML = filtered.map(item => {
+                const qty = foodCart[item.id] || 0;
+                return `
+                    <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-3">
+                        <div class="${item.bg} w-20 h-20 rounded-2xl flex items-center justify-center text-3xl shrink-0">
+                            ${item.emoji}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-bold text-amber-600">⭐ ${item.rating}</span>
+                                <span class="text-[10px] text-slate-400">• ${item.category}</span>
+                            </div>
+                            <h3 class="text-xs font-extrabold text-slate-900 truncate mt-0.5">${item.name}</h3>
+                            <p class="text-[11px] text-slate-500 truncate">${item.resto}</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="text-xs font-extrabold text-[#00AA13]">${formatRp(item.price)}</span>
+                                ${qty === 0 ? `
+                                    <button onclick="updateCartQty('food', '${item.id}', 1)" class="bg-emerald-50 hover:bg-[#00AA13] text-[#00AA13] hover:text-white text-xs font-extrabold px-3 py-1 rounded-xl transition">
+                                        + Tambah
+                                    </button>
+                                ` : `
+                                    <div class="flex items-center gap-2 bg-emerald-50 px-2 py-1 rounded-xl">
+                                        <button onclick="updateCartQty('food', '${item.id}', -1)" class="w-5 h-5 rounded-lg bg-white text-[#00AA13] font-extrabold text-xs flex items-center justify-center shadow-xs">-</button>
+                                        <span class="text-xs font-extrabold text-slate-800">${qty}</span>
+                                        <button onclick="updateCartQty('food', '${item.id}', 1)" class="w-5 h-5 rounded-lg bg-[#00AA13] text-white font-extrabold text-xs flex items-center justify-center">+</button>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            updateCartBar('food');
+        }
+
+        // --- 3. BELANJA MINIMARKET (GOMART) ---
+        function renderMartCatalog() {
+            const container = document.getElementById('mart-catalog-grid');
+            container.innerHTML = martCatalog.map(item => {
+                const qty = martCart[item.id] || 0;
+                return `
+                    <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="bg-orange-50 h-24 rounded-xl flex items-center justify-center text-4xl mb-2">${item.emoji}</div>
+                            <h3 class="text-xs font-extrabold text-slate-800 line-clamp-2">${item.name}</h3>
+                            <p class="text-[10px] text-slate-400 mt-0.5">${item.unit}</p>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-orange-600">${formatRp(item.price)}</span>
+                            ${qty === 0 ? `
+                                <button onclick="updateCartQty('mart', '${item.id}', 1)" class="w-7 h-7 rounded-xl bg-orange-500 text-white font-extrabold text-sm flex items-center justify-center hover:bg-orange-600">+</button>
+                            ` : `
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="updateCartQty('mart', '${item.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs">-</button>
+                                    <span class="text-xs font-extrabold">${qty}</span>
+                                    <button onclick="updateCartQty('mart', '${item.id}', 1)" class="w-6 h-6 rounded-lg bg-orange-500 text-white font-extrabold text-xs">+</button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            updateCartBar('mart');
+        }
+
+        // Shared Cart Logic (Food & Mart)
+        function updateCartQty(type, id, delta) {
+            const cart = type === 'food' ? foodCart : martCart;
+            cart[id] = (cart[id] || 0) + delta;
+            if (cart[id] <= 0) delete cart[id];
+
+            if (type === 'food') renderFoodCatalog();
+            else renderMartCatalog();
+        }
+
+        function updateCartBar(type) {
+            const cart = type === 'food' ? foodCart : martCart;
+            const catalog = type === 'food' ? foodCatalog : martCatalog;
+            let totalItems = 0;
+            let subtotal = 0;
+
+            Object.keys(cart).forEach(id => {
+                const product = catalog.find(p => p.id === id);
+                if (product) {
+                    totalItems += cart[id];
+                    subtotal += product.price * cart[id];
+                }
+            });
+
+            const bar = document.getElementById(`${type}-cart-bar`);
+            if (totalItems > 0) {
+                bar.classList.remove('hidden');
+                document.getElementById(`${type}-cart-count`).textContent = totalItems;
+                document.getElementById(`${type}-cart-total`).textContent = formatRp(subtotal + 6000);
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
+
+        function openCartCheckout(type) {
+            currentCheckoutContext = type;
+            const cart = type === 'food' ? foodCart : martCart;
+            const catalog = type === 'food' ? foodCatalog : martCatalog;
+            const voucher = appState.vouchers.find(v => v.service === type && v.claimed);
+
+            let subtotal = 0;
+            const listHtml = Object.keys(cart).map(id => {
+                const item = catalog.find(p => p.id === id);
+                const lineTotal = item.price * cart[id];
+                subtotal += lineTotal;
+                return `
+                    <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100">
+                        <div>
+                            <p class="font-bold text-slate-800">${item.emoji} ${item.name}</p>
+                            <p class="text-[10px] text-slate-400">${cart[id]}x @ ${formatRp(item.price)}</p>
+                        </div>
+                        <span class="font-extrabold text-slate-800">${formatRp(lineTotal)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const discount = (voucher && subtotal >= 25000) ? voucher.discount : 0;
+            const grandTotal = Math.max(5000, subtotal + 6000 - discount);
+
+            document.getElementById('checkout-modal-title').textContent = type === 'food' ? 'Checkout Kuliner 🍽️' : 'Checkout Belanja 🛒';
+            document.getElementById('checkout-items-list').innerHTML = listHtml;
+            document.getElementById('checkout-subtotal').textContent = formatRp(subtotal);
+            document.getElementById('checkout-discount').textContent = `-${formatRp(discount)}`;
+            document.getElementById('checkout-grand-total').textContent = formatRp(grandTotal);
+            document.getElementById('checkout-grand-total').dataset.amount = grandTotal;
+
+            document.getElementById('modal-checkout').classList.remove('hidden');
+        }
+
+        function confirmCartCheckout() {
+            const grandTotal = parseInt(document.getElementById('checkout-grand-total').dataset.amount || 0);
+            if (appState.balance < grandTotal) {
+                showToast('Saldo DompetKita tidak mencukupi! Silakan Top Up dulu.', 'error');
+                return;
+            }
+
+            const isFood = currentCheckoutContext === 'food';
+            const cart = isFood ? foodCart : martCart;
+            const catalog = isFood ? foodCatalog : martCatalog;
+            const firstId = Object.keys(cart)[0];
+            const firstItem = catalog.find(p => p.id === firstId);
+            const itemCount = Object.values(cart).reduce((a, b) => a + b, 0);
+
+            appState.balance -= grandTotal;
+            appState.points += 40;
+            const orderId = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+            const label = isFood ? 'Kuliner' : 'Belanja';
+            const title = `${firstItem.name} (+${itemCount - 1} item lainnya)`;
+
+            appState.transactions.unshift({
+                id: orderId,
+                title: `${label} - ${firstItem.name}`,
+                amount: -grandTotal,
+                type: 'out',
+                date: 'Baru saja'
+            });
+
+            appState.activeOrders.unshift({
+                id: orderId,
+                type: label,
+                title: title,
+                fare: grandTotal,
+                status: isFood ? 'Restoran menyiapkan pesanan...' : 'Minimarket mengemas belanjaan...',
+                driver: 'Hendra Wijaya'
+            });
+
+            // Clear cart
+            if (isFood) foodCart = {};
+            else martCart = {};
+
+            saveState();
+            closeModal('modal-checkout');
+            closeService(isFood ? 'modal-food' : 'modal-mart');
+            showToast(`Pesanan ${label} berhasil dibuat! Pantau di menu Pesanan.`);
+            simulateDeliveryProgress(orderId, label);
+        }
+
+        function simulateDeliveryProgress(orderId, label) {
+            setTimeout(() => {
+                const ord = appState.activeOrders.find(o => o.id === orderId);
+                if (ord) {
+                    ord.status = 'Kurir sedang mengantar ke alamatmu 🛵';
+                    saveState();
+                }
+            }, 5000);
+
+            setTimeout(() => {
+                const idx = appState.activeOrders.findIndex(o => o.id === orderId);
+                if (idx !== -1) {
+                    const done = appState.activeOrders.splice(idx, 1)[0];
+                    done.status = 'Selesai';
+                    done.date = 'Hari ini';
+                    appState.pastOrders.unshift(done);
+                    saveState();
+                    showToast(`Pesanan ${label} (${orderId}) telah tiba! Selamat menikmati.`);
+                }
+            }, 12000);
+        }
+
+        // --- 4. KIRIM PAKET (GOSEND) ---
+        function updateSendPrice() {
+            const val = document.querySelector('input[name="pkg-size"]:checked').value;
+            document.getElementById('send-total-price').textContent = formatRp(parseInt(val));
+        }
+
+        function submitSendPackage(e) {
+            e.preventDefault();
+            const price = parseInt(document.querySelector('input[name="pkg-size"]:checked').value);
+            const receiver = document.getElementById('send-receiver-name').value;
+            const itemDesc = document.getElementById('send-item-desc').value;
+
+            if (appState.balance < price) {
+                showToast('Saldo DompetKita tidak mencukupi!', 'error');
+                return;
+            }
+
+            appState.balance -= price;
+            const orderId = 'PKG-' + Math.floor(1000 + Math.random() * 9000);
+
+            appState.transactions.unshift({
+                id: orderId,
+                title: `KirimPaket ke ${receiver}`,
+                amount: -price,
+                type: 'out',
+                date: 'Baru saja'
+            });
+
+            appState.activeOrders.unshift({
+                id: orderId,
+                type: 'KirimPaket',
+                title: `${itemDesc} -> ${receiver}`,
+                fare: price,
+                status: 'Kurir menjemput paket',
+                driver: 'Agus Setiawan'
+            });
+
+            saveState();
+            closeService('modal-send');
+            showToast('Kurir KirimPaket dipanggil! Cek status di tab Pesanan.');
+            simulateDeliveryProgress(orderId, 'KirimPaket');
+        }
+
+        // --- 5. PULSA & TAGIHAN ---
+        let currentBillCategory = 'pulsa';
+
+        function switchBillTab(cat) {
+            currentBillCategory = cat;
+            ['pulsa', 'data', 'pln'].forEach(t => {
+                const btn = document.getElementById(`bill-tab-${t}`);
+                if (t === cat) {
+                    btn.className = 'py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-white transition';
+                } else {
+                    btn.className = 'py-2 rounded-xl text-xs font-bold text-slate-600 transition';
+                }
+            });
+
+            const label = document.getElementById('bill-input-label');
+            const input = document.getElementById('bill-target-number');
+            const badge = document.getElementById('bill-provider-badge');
+
+            if (cat === 'pln') {
+                label.textContent = 'ID Pelanggan / Nomor Meter PLN';
+                input.value = '53829104721';
+                badge.textContent = 'PLN Prabayar';
+            } else {
+                label.textContent = 'Nomor Handphone';
+                input.value = '081234567890';
+                badge.textContent = 'Telkomsel';
+            }
+
+            const grid = document.getElementById('bill-options-grid');
+            grid.innerHTML = billProducts[cat].map(p => `
+                <button onclick="buyDigitalProduct('${p.name}', ${p.price})" class="bg-white p-3.5 rounded-2xl border border-slate-100 hover:border-sky-500 shadow-sm text-left transition group">
+                    <p class="text-xs font-extrabold text-slate-800 group-hover:text-sky-600">${p.name}</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">${p.desc}</p>
+                    <p class="text-xs font-extrabold text-[#00AA13] mt-2">${formatRp(p.price)}</p>
+                </button>
+            `).join('');
+        }
+
+        function buyDigitalProduct(name, price) {
+            const target = document.getElementById('bill-target-number').value.trim();
+            if (!target) {
+                showToast('Masukkan nomor tujuan terlebih dahulu!', 'error');
+                return;
+            }
+            if (appState.balance < price) {
+                showToast('Saldo DompetKita tidak mencukupi!', 'error');
+                return;
+            }
+
+            appState.balance -= price;
+            appState.points += 30;
+            appState.transactions.unshift({
+                id: 'DIG-' + Math.floor(100 + Math.random() * 900),
+                title: `${name} (${target})`,
+                amount: -price,
+                type: 'out',
+                date: 'Baru saja'
+            });
+
+            saveState();
+            closeService('modal-bills');
+            if (currentBillCategory === 'pln') {
+                const token = `${Math.floor(1000+Math.random()*9000)}-${Math.floor(1000+Math.random()*9000)}-${Math.floor(1000+Math.random()*9000)}-${Math.floor(1000+Math.random()*9000)}`;
+                showToast(`Token PLN Berhasil! Kode: ${token}`);
+            } else {
+                showToast(`${name} ke ${target} berhasil diproses!`);
+            }
+        }
+
+        // --- TAB PROMO ---
+        function renderPromos() {
+            const container = document.getElementById('promo-list-container');
+            container.innerHTML = appState.vouchers.map(v => `
+                <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center justify-between gap-3">
+                    <div class="flex-1">
+                        <span class="bg-emerald-50 text-[#00AA13] text-[10px] font-extrabold px-2 py-0.5 rounded-md">${v.code}</span>
+                        <h3 class="text-xs font-extrabold text-slate-900 mt-1.5">${v.title}</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${v.desc}</p>
+                    </div>
+                    <button onclick="claimVoucher('${v.id}')" class="${v.claimed ? 'bg-slate-100 text-slate-500' : 'bg-[#00AA13] hover:bg-emerald-700 text-white shadow-sm'} text-xs font-extrabold px-3.5 py-2 rounded-xl transition shrink-0">
+                        ${v.claimed ? 'Terklaim ✓' : 'Klaim'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function claimVoucher(id) {
+            const v = appState.vouchers.find(item => item.id === id);
+            if (!v || v.claimed) return;
+            v.claimed = true;
+            saveState();
+            renderPromos();
+            showToast(`Voucher ${v.code} berhasil diklaim!`);
+        }
+
+        // --- TAB PESANAN (ORDERS) ---
+        function toggleOrderSubtab(sub) {
+            const activeBtn = document.getElementById('btn-order-active');
+            const histBtn = document.getElementById('btn-order-history');
+            const activeList = document.getElementById('orders-active-container');
+            const histList = document.getElementById('orders-history-container');
+
+            if (sub === 'active') {
+                activeBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-white text-[#00AA13] shadow-sm transition';
+                histBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-500 transition';
+                activeList.classList.remove('hidden');
+                histList.classList.add('hidden');
+            } else {
+                histBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-white text-[#00AA13] shadow-sm transition';
+                activeBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-500 transition';
+                histList.classList.remove('hidden');
+                activeList.classList.add('hidden');
+            }
+        }
+
+        function renderOrdersTab() {
+            const activeEl = document.getElementById('orders-active-container');
+            if (appState.activeOrders.length === 0) {
+                activeEl.innerHTML = `
+                    <div class="text-center py-12 bg-white rounded-2xl border border-slate-100">
+                        <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
+                            <i data-lucide="compass" class="w-7 h-7"></i>
+                        </div>
+                        <p class="text-xs font-extrabold text-slate-700">Belum ada pesanan aktif</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Yuk pesan ojek atau kuliner favoritmu sekarang!</p>
+                    </div>
+                `;
+            } else {
+                activeEl.innerHTML = appState.activeOrders.map(o => `
+                    <div onclick="resumeActiveOrder()" class="bg-white p-4 rounded-2xl border-l-4 border-[#00AA13] shadow-sm cursor-pointer space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-extrabold uppercase bg-emerald-50 text-[#00AA13] px-2 py-0.5 rounded-md">${o.type}</span>
+                            <span class="text-xs font-extrabold text-slate-900">${formatRp(o.fare)}</span>
+                        </div>
+                        <h3 class="text-xs font-extrabold text-slate-800">${o.title}</h3>
+                        <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
+                            <span class="text-[#00AA13] font-bold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#00AA13] animate-ping"></span> ${o.status}</span>
+                            <span class="text-slate-400">Driver: ${o.driver}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const histEl = document.getElementById('orders-history-container');
+            histEl.innerHTML = appState.pastOrders.map(o => `
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-slate-400">${o.date} • ${o.type}</span>
+                        <span class="text-[10px] font-extrabold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${o.status}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold text-slate-800">${o.title}</h3>
+                        <span class="text-xs font-extrabold text-slate-900">${formatRp(o.fare)}</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                        <span class="text-[10px] text-slate-500">Mitra: ${o.driver}</span>
+                        <button onclick="openService('ride')" class="text-[11px] font-extrabold text-[#00AA13] hover:underline">Pesan Lagi</button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- TAB CHAT (LIVE DRIVER MESSAGING) ---
+        function renderChatThreads() {
+            const list = document.getElementById('chat-threads-list');
+            list.innerHTML = appState.chats.map(c => {
+                const lastMsg = c.messages[c.messages.length - 1];
+                return `
+                    <div onclick="openChatRoom('${c.id}')" class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-3 cursor-pointer hover:bg-slate-50 transition">
+                        <div class="w-11 h-11 rounded-full bg-emerald-100 text-[#00AA13] font-extrabold text-xs flex items-center justify-center shrink-0">
+                            ${c.avatar}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xs font-extrabold text-slate-900 truncate">${c.name}</h3>
+                                <span class="text-[10px] text-slate-400">${lastMsg ? lastMsg.time : ''}</span>
+                            </div>
+                            <p class="text-[10px] text-[#00AA13] font-semibold truncate">${c.plate}</p>
+                            <p class="text-[11px] text-slate-500 truncate mt-0.5">${lastMsg ? lastMsg.text : ''}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openChatRoom(chatId) {
+            activeChatId = chatId;
+            const thread = appState.chats.find(c => c.id === chatId);
+            if (!thread) return;
+
+            thread.unread = false;
+            document.getElementById('nav-chat-dot').classList.add('hidden');
+            document.getElementById('chat-list-view').classList.add('hidden');
+            document.getElementById('chat-room-view').classList.remove('hidden');
+            document.getElementById('chat-room-view').classList.add('flex');
+
+            document.getElementById('chat-room-avatar').textContent = thread.avatar;
+            document.getElementById('chat-room-name').textContent = thread.name;
+            document.getElementById('chat-room-plate').textContent = thread.plate;
+
+            renderChatMessages();
+        }
+
+        function closeChatRoom() {
+            activeChatId = null;
+            document.getElementById('chat-room-view').classList.add('hidden');
+            document.getElementById('chat-room-view').classList.remove('flex');
+            document.getElementById('chat-list-view').classList.remove('hidden');
+            renderChatThreads();
+        }
+
+        function openChatWithCurrentDriver() {
+            closeService('modal-ride');
+            switchTab('chat');
+            if (appState.chats.length > 0) {
+                openChatRoom(appState.chats[0].id);
+            }
+        }
+
+        function renderChatMessages() {
+            const thread = appState.chats.find(c => c.id === activeChatId);
+            if (!thread) return;
+            const area = document.getElementById('chat-messages-area');
+            area.innerHTML = thread.messages.map(m => `
+                <div class="flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="${m.sender === 'user' ? 'bg-[#00AA13] text-white rounded-2xl rounded-br-xs' : 'bg-white text-slate-800 rounded-2xl rounded-bl-xs border border-slate-200/70'} px-3.5 py-2.5 max-w-[78%] shadow-xs">
+                        <p class="text-xs leading-relaxed">${m.text}</p>
+                        <p class="text-[9px] ${m.sender === 'user' ? 'text-emerald-100' : 'text-slate-400'} text-right mt-1">${m.time}</p>
+                    </div>
+                </div>
+            `).join('');
+            area.scrollTop = area.scrollHeight;
+        }
+
+        function handleSendChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input-field');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            pushChatMessage(text);
+        }
+
+        function sendQuickChat(text) {
+            pushChatMessage(text);
+        }
+
+        function pushChatMessage(text) {
+            const thread = appState.chats.find(c => c.id === activeChatId);
+            if (!thread) return;
+
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            thread.messages.push({ sender: 'user', text: text, time: timeStr });
+            renderChatMessages();
+
+            // Simulated Smart Driver Reply
+            setTimeout(() => {
+                const replies = [
+                    'Siap Kak! Saya sudah dekat titik penjemputan ya.',
+                    'Baik Kak, mohon ditunggu sekitar 2 menit lagi.',
+                    'Oke siap, meluncur sesuai titik aplikasi ya Kak!'
+                ];
+                const reply = replies[Math.floor(Math.random() * replies.length)];
+                thread.messages.push({ sender: 'driver', text: reply, time: timeStr });
+                saveState();
+                if (activeChatId === thread.id) renderChatMessages();
+            }, 1000);
+        }
+
+        function simulateCallDriver() {
+            showToast('Menghubungkan panggilan suara gratis via internet...', 'info');
+        }
+
+        // --- RESET DEMO ---
+        function resetDemoData() {
+            localStorage.removeItem('gonusantara_state');
+            appState = JSON.parse(JSON.stringify(defaultState));
+            saveState();
+            showToast('Data simulasi berhasil di-reset ke awal!');
+            switchTab('home');
+        }
+
+        // --- INIT APP ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderHomeFoodRecommendations();
+            updateGlobalUI();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
